@@ -1,15 +1,15 @@
-﻿# StockFlow — Progress Tracker
+﻿# StockFlow - Progress Tracker
 
 **Legenda Status:**
-- `[ ] PENDING` — Belum dikerjakan
-- `[~] PARTIAL` — Terpotong limit / file belum lengkap (lanjutkan file ini)
-- `[x] DONE` — Selesai & jangan ditulis ulang
-- `[!] FAILED` — Error / gagal karena limit (cek catatan error)
-- `[-] SKIPPED` — Sudah ada & lengkap sejak awal
+- `[ ] PENDING` - Belum dikerjakan
+- `[~] PARTIAL` - Terpotong limit / file belum lengkap (lanjutkan file ini)
+- `[x] DONE` - Selesai & jangan ditulis ulang
+- `[!] FAILED` - Error / gagal karena limit (cek catatan error)
+- `[-] SKIPPED` - Sudah ada & lengkap sejak awal
 
-**Step Aktif Saat Ini:** `STEP-02`
+**Step Aktif Saat Ini:** `STEP-03`
 **Last Updated:** `2026-12-22`
-**Catatan Resume / Error Terakhir:** `STEP-01 selesai. PermissionCheck dibuat sebagai stub pass-through agar alias bootstrap stabil; implementasi RBAC penuh di STEP-05.`
+**Catatan Resume / Error Terakhir:** `STEP-02 selesai. Semua migration/model/enum/factory/seeder scaffold dibuat. Enum ditulis ulang tanpa BOM setelah PowerShell here-string menghasilkan encoding bermasalah.`
 
 ---
 
@@ -18,13 +18,13 @@
 |---|---|---|---|
 | `STEP-00` | Setup `install:api`, Sanctum, ULID Users/Tokens/Passkeys, Notifications Table | `[x] DONE` | ULID + Sanctum + notifications siap |
 | `STEP-01` | Config Fortify, Middleware Bootstrap & Inertia v3 Share | `[x] DONE` | registration off default, alias middleware, inertia share |
-| `STEP-02` | `make:model -mfs`, Migrations (`*_create_...`), Enums & Models | `[ ] PENDING` | - |
-| `STEP-03` | Services Layer — RBAC & User Management | `[ ] PENDING` | - |
-| `STEP-04` | Services Layer — StockFlow Domain & ExportOrdersJob | `[ ] PENDING` | - |
+| `STEP-02` | `make:model -mfs`, Migrations (`*_create_...`), Enums & Models | `[x] DONE` | migrations + enums + models + relations/casts |
+| `STEP-03` | Services Layer - RBAC & User Management | `[ ] PENDING` | - |
+| `STEP-04` | Services Layer - StockFlow Domain & ExportOrdersJob | `[ ] PENDING` | - |
 | `STEP-05` | Middleware `PermissionCheck`, Policies, FormRequests & API Resources | `[ ] PENDING` | - |
 | `STEP-06` | Controllers (Web & API terpisah) & Symmetric Routes | `[ ] PENDING` | - |
-| `STEP-07A` | Frontend Inertia Vue — Layout, Auth, Dashboard & RBAC Admin | `[ ] PENDING` | - |
-| `STEP-07B` | Frontend Inertia Vue — Products, Stock Movements & Dynamic Orders | `[ ] PENDING` | - |
+| `STEP-07A` | Frontend Inertia Vue - Layout, Auth, Dashboard & RBAC Admin | `[ ] PENDING` | - |
+| `STEP-07B` | Frontend Inertia Vue - Products, Stock Movements & Dynamic Orders | `[ ] PENDING` | - |
 | `STEP-08` | Factories, Seeders & Feature Tests | `[ ] PENDING` | - |
 | `STEP-09` | `.env.example` & `README.md` (Tinker Cheat Sheet) | `[ ] PENDING` | - |
 | `STEP-10` | *(BONUS Opsional)* Real-time Low-Stock Notification (Laravel Reverb) | `[ ] PENDING` | Skip sampai core selesai |
@@ -54,10 +54,10 @@
 - [x] `app/Http/Middleware/PermissionCheck.php` (stub pass-through; full logic STEP-05)
 
 ### [STEP-02]
-- [ ] Artisan `make:model` / `make:migration` / `make:enum` executed
-- [ ] Migrations (`*_create_..._table.php` & `*_add_role_and_status_to_users_table.php`)
-- [ ] Enums (`OrderStatus`, `StockMovementType`)
-- [ ] Models (`Role`, `User`, `PermissionAccess`, `PermissionRole`, `PermissionUser`, `PermissionFail`, `Product`, `StockMovement`, `Order`, `OrderItem`, `ExportLog`)
+- [x] Artisan `make:model` / `make:migration` / `make:enum` executed
+- [x] Migrations (`*_create_roles_table.php`, `*_add_role_and_status_to_users_table.php`, `*_create_permission_accesses_table.php`, `*_create_permission_roles_table.php`, `*_create_permission_users_table.php`, `*_create_permission_fails_table.php`, `*_create_products_table.php`, `*_create_stock_movements_table.php`, `*_create_orders_table.php`, `*_create_order_items_table.php`, `*_create_export_logs_table.php`)
+- [x] Enums (`app/Enums/OrderStatus.php`, `app/Enums/StockMovementType.php`)
+- [x] Models (`Role`, `User` updated, `PermissionAccess`, `PermissionRole`, `PermissionUser`, `PermissionFail`, `Product`, `StockMovement`, `Order`, `OrderItem`, `ExportLog`)
 
 ### [STEP-03]
 - [ ] `RoleService`, `PermissionAccessService`, `PermissionRoleService`, `PermissionUserService`, `PermissionFailService`, `UserService`
