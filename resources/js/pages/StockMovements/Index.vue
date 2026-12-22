@@ -26,7 +26,7 @@ type Movement = {
     notes?: string | null;
     created_at?: string | null;
     product?: Product | null;
-    creator?: User | null;
+    user?: User | null;
 };
 type Paginated<T> = {
     data: T[];
@@ -44,6 +44,23 @@ const props = defineProps<{
 
 const search = ref(props.filters.search ?? '');
 const type = ref(props.filters.type ?? '');
+
+function isOutMovement(m: Movement): boolean {
+    return ['out', 'fulfil'].includes(m.type) || m.stock_after < m.stock_before;
+}
+
+function qtyClass(m: Movement): string {
+    if (isOutMovement(m)) return 'text-destructive';
+    if (m.type === 'reserve' || m.stock_after === m.stock_before)
+        return 'text-muted-foreground';
+    return 'text-green-600';
+}
+
+function qtyPrefix(m: Movement): string {
+    if (isOutMovement(m)) return '-';
+    if (m.type === 'reserve' || m.stock_after === m.stock_before) return '';
+    return '+';
+}
 
 function applyFilters() {
     router.get(
@@ -107,6 +124,8 @@ watch(type, applyFilters);
                             <option value="">All</option>
                             <option value="in">IN</option>
                             <option value="out">OUT</option>
+                            <option value="reserve">Reserve</option>
+                            <option value="fulfil">Fulfil</option>
                         </select>
                     </div>
                 </div>
@@ -166,14 +185,9 @@ watch(type, applyFilters);
                                 </td>
                                 <td
                                     class="py-2 pr-3 text-right font-semibold"
-                                    :class="
-                                        m.type === 'out'
-                                            ? 'text-destructive'
-                                            : 'text-green-600'
-                                    "
+                                    :class="qtyClass(m)"
                                 >
-                                    {{ m.type === 'out' ? '-' : '+'
-                                    }}{{ m.quantity }}
+                                    {{ qtyPrefix(m) }}{{ m.quantity }}
                                 </td>
                                 <td class="py-2 pr-3 text-right">
                                     {{ m.stock_before }}
@@ -191,7 +205,7 @@ watch(type, applyFilters);
                                     </div>
                                 </td>
                                 <td class="py-2">
-                                    {{ m.creator?.name ?? '-' }}
+                                    {{ m.user?.name ?? '-' }}
                                 </td>
                             </tr>
                         </tbody>
