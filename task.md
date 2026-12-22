@@ -253,7 +253,7 @@ php artisan make:enum Enums/StockMovementType --string
 * `resources/js/Layouts/AppLayout.vue` (sidebar dinamis berdasar `auth.permissions`, dropdown notifikasi + tombol Mark all as read)
 * `resources/js/Components/Ui/Pagination.vue`, `StatusBadge.vue`, `EmptyState.vue`, `ErrorAlert.vue`, `LoadingSpinner.vue`
 * `resources/js/Pages/Auth/Login.vue`
-* `resources/js/Pages/Dashboard/Index.vue` (today sales, orders by status, low-stock table, top 5 products bulan ini, form queued export + status log & download)
+* `resources/js/Pages/Dashboard/Index.vue` (today sales, orders by status, low-stock table, top 5 products bulan ini, form queued export + status log & download) Include Dropdown Menu Like Users > User, Role; Permission > Permission Access, Permission Auth, Permission Role, Permission Fail; and the other.
 * `resources/js/Pages/Admin/Users/Index.vue`, `Form.vue`
 * `resources/js/Pages/Admin/Roles/Index.vue`, `Form.vue`
 * `resources/js/Pages/Admin/PermissionAccess/Index.vue` (tree checkbox toggle role/user), `Form.vue`
