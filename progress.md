@@ -7,9 +7,9 @@
 - `[!] FAILED` - Error / gagal karena limit (cek catatan error)
 - `[-] SKIPPED` - Sudah ada & lengkap sejak awal
 
-**Step Aktif Saat Ini:** `STEP-09`
+**Step Aktif Saat Ini:** `STEP-10`
 **Last Updated:** `2026-12-22`
-**Catatan Resume / Error Terakhir:** `STEP-08 selesai; belum di-commit. Suite target STEP-08 lulus (10 tests, 67 assertions), dan migrate + seed berhasil pada SQLite in-memory. Suite lengkap: 39 lulus, 11 gagal karena Vite manifest public/build/manifest.json tidak tersedia (node_modules juga tidak ada).`
+**Catatan Resume / Error Terakhir:** `STEP-09 selesai. .env.example memakai konfigurasi lokal tanpa secret; README mencakup setup, arsitektur, role demo, API, trade-off, library/AI tooling, dan cheat sheet Tinker. STEP-10 bersifat bonus/opsional.`
 
 ---
 
@@ -26,7 +26,7 @@
 | `STEP-07A` | Frontend Inertia Vue - Layout, Auth, Dashboard & RBAC Admin | `[x] DONE` | +dashboard index, admin RBAC pages, UI components, sidebar menus |
 | `STEP-07B` | Frontend Inertia Vue - Products, Stock Movements & Dynamic Orders | `[x] DONE` | products/stock movements/orders pages + dynamic order form |
 | `STEP-08` | Factories, Seeders & Feature Tests | `[x] DONE` | Factories dan seeders idempotent; 4 feature test suites ditambahkan; target tests lulus |
-| `STEP-09` | `.env.example` & `README.md` (Tinker Cheat Sheet) | `[ ] PENDING` | - |
+| `STEP-09` | `.env.example` & `README.md` (Tinker Cheat Sheet) | `[x] DONE` | konfigurasi lokal tanpa secret; dokumentasi setup, API, RBAC, dan Tinker |
 | `STEP-10` | *(BONUS Opsional)* Real-time Low-Stock Notification (Laravel Reverb) | `[ ] PENDING` | Skip sampai core selesai |
 
 ---
@@ -111,8 +111,9 @@
 - [!] Suite penuh: 11 tes lama gagal karena manifest Vite tidak tersedia di lingkungan kerja
 
 ### [STEP-09]
-- [ ] `.env.example`
-- [ ] `README.md` (termasuk Cheat Sheet `php artisan tinker`)
+- [x] `.env.example` (SQLite, MySQL alternatif, database queue, public disk, Sanctum domains; tanpa secret)
+- [x] `README.md` (arsitektur, setup, akun demo, route permission Web/API, endpoint API, test, queue worker, asumsi/trade-off, library/AI tooling, Tinker cheat sheet)
+- [x] Tinker examples: batch 5.000 products, 5.000 orders/items, 10.000 stock movements; CRUD role/user/permission, permission sync/toggle, fail inspection, Sanctum token revoke, bulk mark-read
 
 ### [STEP-10 BONUS]
 - [ ] Reverb & `LowStockNotification` (opsional)
