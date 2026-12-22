@@ -1,4 +1,4 @@
-# StockFlow — Progress Tracker
+﻿# StockFlow — Progress Tracker
 
 **Legenda Status:**
 - `[ ] PENDING` — Belum dikerjakan
@@ -7,16 +7,16 @@
 - `[!] FAILED` — Error / gagal karena limit (cek catatan error)
 - `[-] SKIPPED` — Sudah ada & lengkap sejak awal
 
-**Step Aktif Saat Ini:** `STEP-00`
-**Last Updated:** `-`
-**Catatan Resume / Error Terakhir:** `-`
+**Step Aktif Saat Ini:** `STEP-01`
+**Last Updated:** `2026-12-22`
+**Catatan Resume / Error Terakhir:** `STEP-00 selesai. install:api sempat timeout di shell; Sanctum sudah ada di composer, config/migration/routes/api.php disiapkan manual + bootstrap di-wire ke api.php.`
 
 ---
 
 ## Ringkasan Tahap
 | Step | Deskripsi | Status | Catatan |
 |---|---|---|---|
-| `STEP-00` | Setup `install:api`, Sanctum, ULID Users/Tokens/Passkeys, Notifications Table | `[ ] PENDING` | - |
+| `STEP-00` | Setup `install:api`, Sanctum, ULID Users/Tokens/Passkeys, Notifications Table | `[x] DONE` | ULID + Sanctum + notifications siap |
 | `STEP-01` | Config Fortify, Middleware Bootstrap & Inertia v3 Share | `[ ] PENDING` | - |
 | `STEP-02` | `make:model -mfs`, Migrations (`*_create_...`), Enums & Models | `[ ] PENDING` | - |
 | `STEP-03` | Services Layer — RBAC & User Management | `[ ] PENDING` | - |
@@ -34,15 +34,16 @@
 ## Checklist Detail File per Step (Update oleh AI Setiap Selesai File/Step)
 
 ### [STEP-00]
-- [ ] `php artisan install:api` executed
-- [ ] `app/Models/User.php` (`HasApiTokens`, `HasUlids`, `@property string $id`)
-- [ ] `config/sanctum.php` (`(string) env('SANCTUM_STATEFUL_DOMAINS', ...)`)
-- [ ] `database/migrations/0001_01_01_000000_create_users_table.php` (ULID)
-- [ ] `database/migrations/2024_01_01_000000_create_passkeys_table.php` (ULID, jika ada)
-- [ ] `database/migrations/*_create_personal_access_tokens_table.php` (`ulidMorphs`)
-- [ ] `resources/js/types/auth.ts` (atau `index.d.ts`, `User.id: string`)
-- [ ] `app/Concerns/ProfileValidationRules.php` (`$userId: ?string`, jika ada)
-- [ ] `php artisan make:notifications-table` & `ulidMorphs('notifiable')`
+- [x] `php artisan install:api` executed (timeout saat output; Sanctum sudah terpasang, config/migration/routes disiapkan)
+- [x] `app/Models/User.php` (`HasApiTokens`, `HasUlids`, `@property string $id`)
+- [x] `config/sanctum.php` (`(string) env('SANCTUM_STATEFUL_DOMAINS', ...)`)
+- [x] `database/migrations/0001_01_01_000000_create_users_table.php` (ULID)
+- [x] `database/migrations/2024_01_01_000000_create_passkeys_table.php` (ULID, ada)
+- [x] `database/migrations/2019_12_14_000001_create_personal_access_tokens_table.php` (`ulidMorphs`)
+- [x] `resources/js/types/auth.ts` (`User.id: string`)
+- [x] `app/Concerns/ProfileValidationRules.php` (`$userId: ?string`)
+- [x] `php artisan make:notifications-table` & `ulidMorphs('notifiable')`
+- [x] `routes/api.php` dibuat & `bootstrap/app.php` di-wire ke `api.php` (bagian install:api)
 
 ### [STEP-01]
 - [ ] `config/fortify.php`
