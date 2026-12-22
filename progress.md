@@ -7,9 +7,9 @@
 - `[!] FAILED` - Error / gagal karena limit (cek catatan error)
 - `[-] SKIPPED` - Sudah ada & lengkap sejak awal
 
-**Step Aktif Saat Ini:** `STEP-03`
+**Step Aktif Saat Ini:** `STEP-04`
 **Last Updated:** `2026-12-22`
-**Catatan Resume / Error Terakhir:** `STEP-02 selesai. Semua migration/model/enum/factory/seeder scaffold dibuat. Enum ditulis ulang tanpa BOM setelah PowerShell here-string menghasilkan encoding bermasalah.`
+**Catatan Resume / Error Terakhir:** `STEP-03 selesai. Services RBAC+User dibuat (allowlist search, toggle tree role/user, sync, record permission fail). Belum di-commit sesuai instruksi user.`
 
 ---
 
@@ -19,7 +19,7 @@
 | `STEP-00` | Setup `install:api`, Sanctum, ULID Users/Tokens/Passkeys, Notifications Table | `[x] DONE` | ULID + Sanctum + notifications siap |
 | `STEP-01` | Config Fortify, Middleware Bootstrap & Inertia v3 Share | `[x] DONE` | registration off default, alias middleware, inertia share |
 | `STEP-02` | `make:model -mfs`, Migrations (`*_create_...`), Enums & Models | `[x] DONE` | migrations + enums + models + relations/casts |
-| `STEP-03` | Services Layer - RBAC & User Management | `[ ] PENDING` | - |
+| `STEP-03` | Services Layer - RBAC & User Management | `[x] DONE` | role/permission/user/fail/user services |
 | `STEP-04` | Services Layer - StockFlow Domain & ExportOrdersJob | `[ ] PENDING` | - |
 | `STEP-05` | Middleware `PermissionCheck`, Policies, FormRequests & API Resources | `[ ] PENDING` | - |
 | `STEP-06` | Controllers (Web & API terpisah) & Symmetric Routes | `[ ] PENDING` | - |
@@ -60,7 +60,12 @@
 - [x] Models (`Role`, `User` updated, `PermissionAccess`, `PermissionRole`, `PermissionUser`, `PermissionFail`, `Product`, `StockMovement`, `Order`, `OrderItem`, `ExportLog`)
 
 ### [STEP-03]
-- [ ] `RoleService`, `PermissionAccessService`, `PermissionRoleService`, `PermissionUserService`, `PermissionFailService`, `UserService`
+- [x] `app/Services/RoleService.php`
+- [x] `app/Services/PermissionAccessService.php` (child number/full route-name/full name + saveWithBasicAll/custom/checkHasChild)
+- [x] `app/Services/PermissionRoleService.php` (toggleWithTree + assignByRouteNames)
+- [x] `app/Services/PermissionUserService.php` (sync, syncByRole, toggleWithTree, getUserRouteNames)
+- [x] `app/Services/PermissionFailService.php` (record firstOrCreate + hits increment)
+- [x] `app/Services/UserService.php` (CRUD/deactivate, inject PermissionUserService, createUserWithRole)
 
 ### [STEP-04]
 - [ ] `ProductService`, `StockMovementService`, `OrderService`, `DashboardService`, `OrderExportService`, `ExportOrdersJob`
