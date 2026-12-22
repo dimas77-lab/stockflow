@@ -7,9 +7,9 @@
 - `[!] FAILED` - Error / gagal karena limit (cek catatan error)
 - `[-] SKIPPED` - Sudah ada & lengkap sejak awal
 
-**Step Aktif Saat Ini:** `STEP-08`
+**Step Aktif Saat Ini:** `STEP-09`
 **Last Updated:** `2026-12-22`
-**Catatan Resume / Error Terakhir:** `STEP-07B selesai. Pages Products/StockMovements/Orders (Index/Form/Show, dynamic items + live totals + status actions) dibuat. Belum di-commit.`
+**Catatan Resume / Error Terakhir:** `STEP-08 selesai; belum di-commit. Suite target STEP-08 lulus (10 tests, 67 assertions), dan migrate + seed berhasil pada SQLite in-memory. Suite lengkap: 39 lulus, 11 gagal karena Vite manifest public/build/manifest.json tidak tersedia (node_modules juga tidak ada).`
 
 ---
 
@@ -25,7 +25,7 @@
 | `STEP-06` | Controllers (Web & API terpisah) & Symmetric Routes | `[x] DONE` | web inertia + api sanctum + symmetric routes |
 | `STEP-07A` | Frontend Inertia Vue - Layout, Auth, Dashboard & RBAC Admin | `[x] DONE` | +dashboard index, admin RBAC pages, UI components, sidebar menus |
 | `STEP-07B` | Frontend Inertia Vue - Products, Stock Movements & Dynamic Orders | `[x] DONE` | products/stock movements/orders pages + dynamic order form |
-| `STEP-08` | Factories, Seeders & Feature Tests | `[ ] PENDING` | - |
+| `STEP-08` | Factories, Seeders & Feature Tests | `[x] DONE` | Factories dan seeders idempotent; 4 feature test suites ditambahkan; target tests lulus |
 | `STEP-09` | `.env.example` & `README.md` (Tinker Cheat Sheet) | `[ ] PENDING` | - |
 | `STEP-10` | *(BONUS Opsional)* Real-time Low-Stock Notification (Laravel Reverb) | `[ ] PENDING` | Skip sampai core selesai |
 
@@ -104,9 +104,11 @@
 - [x] Orders/Show.vue (snapshot item pricing, status timeline, action buttons by role/status + error state)
 
 ### [STEP-08]
-- [ ] Factories (`Role`, `User`, `PermissionAccess`, `Product`, `StockMovement`, `Order`, `OrderItem`)
-- [ ] Seeders (`RolePermissionSeeder`, `DemoDataSeeder`, `DatabaseSeeder`)
-- [ ] Tests (`AuthAndPermissionTest`, `ProductStockTest`, `OrderFlowAndConcurrencyTest`, `DashboardAndExportTest`)
+- [x] Factories (`Role`, `User`, `PermissionAccess`, `Product`, `StockMovement`, `Order`, `OrderItem`)
+- [x] Seeders (`RolePermissionSeeder`, `DemoDataSeeder`, `DatabaseSeeder`) dengan 3 role, hierarki izin, akun demo, low-stock, movement, dan order semua status
+- [x] Tests (`AuthAndPermissionTest`, `ProductStockTest`, `OrderFlowAndConcurrencyTest`, `DashboardAndExportTest`)
+- [x] Validasi target: 10 tests / 67 assertions lulus; migrasi dan seeder berhasil
+- [!] Suite penuh: 11 tes lama gagal karena manifest Vite tidak tersedia di lingkungan kerja
 
 ### [STEP-09]
 - [ ] `.env.example`

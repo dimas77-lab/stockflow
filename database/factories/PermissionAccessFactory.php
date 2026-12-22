@@ -17,8 +17,16 @@ class PermissionAccessFactory extends Factory
      */
     public function definition(): array
     {
+        $routeName = fake()->unique()->slug(2);
+        $name = fake()->words(2, true);
+
         return [
-            //
+            'parent_permission_accesses_id' => null,
+            'permission_access_route_name' => $routeName,
+            'permission_access_name' => $name,
+            'permission_access_child_number' => 0,
+            'permission_access_full_route_name' => $routeName,
+            'permission_access_full_name' => $name,
         ];
     }
 }

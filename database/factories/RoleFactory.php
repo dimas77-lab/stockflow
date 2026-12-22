@@ -18,7 +18,10 @@ class RoleFactory extends Factory
     public function definition(): array
     {
         return [
-            //
+            'name' => fake()->unique()->jobTitle(),
+            'slug' => fake()->unique()->slug(2),
+            'is_super_admin' => false,
+            'description' => fake()->optional()->sentence(),
         ];
     }
 }

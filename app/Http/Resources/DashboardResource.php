@@ -17,7 +17,12 @@ class DashboardResource extends JsonResource
         return [
             'today_sales' => $data['today_sales'] ?? 0,
             'orders_by_status' => $data['orders_by_status'] ?? [],
-            'low_stock_products' => ProductResource::collection(collect($data['low_stock_products'] ?? [])),
+            'low_stock_products' => collect($data['low_stock_products'] ?? [])
+                ->map(static fn (array $product): array => [
+                    ...$product,
+                    'is_low_stock' => true,
+                ])
+                ->values(),
             'top_products_month' => $data['top_products_month'] ?? [],
         ];
     }
