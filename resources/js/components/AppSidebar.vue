@@ -54,23 +54,28 @@ type Notif = {
 };
 
 const page = usePage();
-const { canAny } = usePermissions();
+const { can, canAny } = usePermissions();
 
 const unreadCount = computed(() => Number((page.props.auth as any)?.unreadNotificationsCount ?? 0));
 const notifications = computed<Notif[]>(() => ((page.props.auth as any)?.notifications ?? []) as Notif[]);
 
-const mainNavItems = computed<NavItem[]>(() => [
-    {
-        title: 'Dashboard',
-        href: dashboard(),
-        icon: LayoutGrid,
-    },
-]);
+const mainNavItems = computed<NavItem[]>(() =>
+    can('dashboard')
+        ? [
+              {
+                  title: 'Dashboard',
+                  href: dashboard(),
+                  icon: LayoutGrid,
+              },
+          ]
+        : [],
+);
 
 const showUsersMenu = computed(() => canAny(['admin.users.index', 'admin.roles.index']));
 const showPermissionMenu = computed(() => canAny(['admin.permission-access.index', 'admin.permission-fails.index']));
 const showProductsMenu = computed(() => canAny(['products.index', 'stock-movements.index']));
 const showOrdersMenu = computed(() => canAny(['orders.index']));
+const showNotifications = computed(() => can('notifications.index'));
 
 const footerNavItems: NavItem[] = [];
 
@@ -88,17 +93,20 @@ function markRead(id: string) {
         <SidebarHeader>
             <SidebarMenu>
                 <SidebarMenuItem>
-                    <SidebarMenuButton size="lg" as-child>
+                    <SidebarMenuButton v-if="can('dashboard')" size="lg" as-child>
                         <Link :href="dashboard()">
                             <AppLogo />
                         </Link>
+                    </SidebarMenuButton>
+                    <SidebarMenuButton v-else size="lg">
+                        <AppLogo />
                     </SidebarMenuButton>
                 </SidebarMenuItem>
             </SidebarMenu>
         </SidebarHeader>
 
         <SidebarContent>
-            <NavMain :items="mainNavItems" />
+            <NavMain v-if="mainNavItems.length" :items="mainNavItems" />
 
             <SidebarGroup v-if="showProductsMenu || showOrdersMenu" class="px-2 py-0">
                 <SidebarGroupLabel>Inventory</SidebarGroupLabel>
@@ -181,7 +189,7 @@ function markRead(id: string) {
         </SidebarContent>
 
         <SidebarFooter>
-            <SidebarMenu class="px-2">
+            <SidebarMenu v-if="showNotifications" class="px-2">
                 <SidebarMenuItem>
                     <DropdownMenu>
                         <DropdownMenuTrigger as-child>
@@ -193,11 +201,11 @@ function markRead(id: string) {
                         <DropdownMenuContent align="start" side="right" class="w-80">
                             <DropdownMenuLabel class="flex items-center justify-between">
                                 <span>Notifications</span>
-                                <button v-if="unreadCount > 0" type="button" class="text-xs font-normal text-primary underline" @click="markAllRead">Mark all as read</button>
+                                <button v-if="unreadCount > 0 && can('notifications.mark-all-read')" type="button" class="text-xs font-normal text-primary underline" @click="markAllRead">Mark all as read</button>
                             </DropdownMenuLabel>
                             <DropdownMenuSeparator />
                             <DropdownMenuGroup v-if="notifications.length">
-                                <DropdownMenuItem v-for="n in notifications" :key="n.id" class="flex flex-col items-start gap-1 py-2" @select.prevent="!n.read_at && markRead(n.id)">
+                                <DropdownMenuItem v-for="n in notifications" :key="n.id" class="flex flex-col items-start gap-1 py-2" @select.prevent="!n.read_at && can('notifications.read') && markRead(n.id)">
                                     <div class="flex w-full items-center gap-2">
                                         <span class="line-clamp-1 text-sm font-medium">{{ (n.data?.title as string) || n.type }}</span>
                                         <span v-if="!n.read_at" class="ml-auto size-2 shrink-0 rounded-full bg-primary" />
