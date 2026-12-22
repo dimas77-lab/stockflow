@@ -5,13 +5,22 @@ export type User = {
     avatar?: string;
     email_verified_at: string | null;
     two_factor_enabled?: boolean;
-    created_at: string;
-    updated_at: string;
+    created_at?: string;
+    updated_at?: string;
+    role?: {
+        id: string;
+        name: string;
+        slug: string;
+        is_super_admin: boolean;
+    } | null;
+    is_super_admin?: boolean;
     [key: string]: unknown;
 };
 
 export type Auth = {
-    user: User;
+    user: User | null;
+    permissions: string[];
+    unreadNotificationsCount: number;
 };
 
 export type Passkey = {

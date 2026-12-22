@@ -1,0 +1,201 @@
+<script setup lang="ts">
+import { Head, Link, router, usePage } from '@inertiajs/vue3';
+import { Pencil, Plus, Trash2 } from '@lucide/vue';
+import { computed, ref, watch } from 'vue';
+import EmptyState from '@/components/EmptyState.vue';
+import ErrorAlert from '@/components/ErrorAlert.vue';
+import Pagination from '@/components/Pagination.vue';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+
+type Role = { id: string; name: string; slug: string; is_super_admin: boolean };
+type Permission = {
+    id: string;
+    name: string;
+    route_name?: string | null;
+    route_path?: string | null;
+    type?: string | null;
+    description?: string | null;
+    parent_id?: string | null;
+};
+type Paginated<T> = { data: T[]; links: Array<{ url: string | null; label: string; active: boolean }> };
+
+const props = defineProps<{
+    permissionAccesses: Paginated<Permission>;
+    roles: Role[];
+    filters: { search?: string | null };
+}>();
+
+const page = usePage();
+const flashError = computed(() => (page.props.flash as any)?.error as string | null);
+
+const search = ref(props.filters.search ?? '');
+let timer: number | undefined;
+watch(search, () => {
+    window.clearTimeout(timer);
+    timer = window.setTimeout(() => {
+        router.get('/admin/permission-access', { search: search.value || undefined }, { preserveState: true, preserveScroll: true, replace: true });
+    }, 350);
+});
+
+const selectedRoleId = ref(props.roles[0]?.id ?? '');
+const assigned = ref<Set<string>>(new Set());
+const loadingAssigned = ref(false);
+const toggling = ref<string | null>(null);
+const errorMsg = ref<string | null>(null);
+
+async function loadAssigned() {
+    if (!selectedRoleId.value) {
+        assigned.value = new Set();
+        return;
+    }
+    loadingAssigned.value = true;
+    errorMsg.value = null;
+    try {
+        const res = await fetch(`/api/admin/roles/${selectedRoleId.value}`, {
+            headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+            credentials: 'same-origin',
+        });
+        if (!res.ok) throw new Error(`Failed to load role permissions (${res.status})`);
+        const json = await res.json();
+        const perms = (json.data?.permission_accesses ?? []) as Permission[];
+        assigned.value = new Set(perms.map((p) => String(p.id)));
+    } catch (e: any) {
+        errorMsg.value = e?.message ?? 'Failed to load role permissions.';
+    } finally {
+        loadingAssigned.value = false;
+    }
+}
+
+watch(selectedRoleId, () => { void loadAssigned(); }, { immediate: true });
+
+function csrf(): string {
+    const m = document.querySelector('meta[name="csrf-token"]') as HTMLMetaElement | null;
+    return m?.content ?? '';
+}
+
+async function toggleRole(permissionId: string) {
+    if (!selectedRoleId.value) return;
+    toggling.value = permissionId;
+    errorMsg.value = null;
+    try {
+        const res = await fetch(`/api/admin/permission-access/${permissionId}/toggle-role`, {
+            method: 'POST',
+            headers: {
+                Accept: 'application/json',
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest',
+                'X-CSRF-TOKEN': csrf(),
+            },
+            credentials: 'same-origin',
+            body: JSON.stringify({ role_id: selectedRoleId.value }),
+        });
+        if (!res.ok) {
+            const j = await res.json().catch(() => ({}));
+            throw new Error(j.message || `Toggle failed (${res.status})`);
+        }
+        await loadAssigned();
+    } catch (e: any) {
+        errorMsg.value = e?.message ?? 'Toggle failed.';
+    } finally {
+        toggling.value = null;
+    }
+}
+
+function destroyPermission(id: string) {
+    if (!confirm('Delete this permission access?')) return;
+    router.delete(`/admin/permission-access/${id}`, { preserveScroll: true });
+}
+</script>
+
+<template>
+    <Head title="Permission Access" />
+    <div class="flex flex-1 flex-col gap-4 p-4">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+                <h1 class="text-2xl font-semibold tracking-tight">Permission Access</h1>
+                <p class="text-sm text-muted-foreground">Daftar permission route dan toggle akses per role (tree toggle via API).</p>
+            </div>
+            <Button as-child><Link href="/admin/permission-access/create"><Plus class="mr-2 size-4" />Add Permission</Link></Button>
+        </div>
+
+        <ErrorAlert v-if="flashError" :message="flashError" />
+        <ErrorAlert v-if="errorMsg" :message="errorMsg" />
+
+        <Card>
+            <CardHeader class="gap-3 lg:flex-row lg:items-end lg:justify-between">
+                <div>
+                    <CardTitle>Permission Tree / List</CardTitle>
+                    <CardDescription>Pilih role lalu centang permission. Toggle memakai endpoint <code>toggle-role</code> (parent/child ikut).</CardDescription>
+                </div>
+                <div class="grid w-full gap-3 sm:grid-cols-2 lg:w-auto">
+                    <div class="space-y-1">
+                        <Label for="role">Role</Label>
+                        <select id="role" v-model="selectedRoleId" class="border-input bg-background h-9 w-full rounded-md border px-3 text-sm sm:w-56">
+                            <option v-for="r in roles" :key="r.id" :value="r.id">{{ r.name }}</option>
+                        </select>
+                    </div>
+                    <div class="space-y-1">
+                        <Label for="search">Search</Label>
+                        <Input id="search" v-model="search" placeholder="Search name/route/path..." class="sm:w-72" />
+                    </div>
+                </div>
+            </CardHeader>
+            <CardContent class="space-y-4">
+                <div v-if="permissionAccesses.data.length" class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead>
+                            <tr class="border-b text-left text-muted-foreground">
+                                <th class="py-2 pr-3 font-medium">Role</th>
+                                <th class="py-2 pr-3 font-medium">Name</th>
+                                <th class="py-2 pr-3 font-medium">Route Name</th>
+                                <th class="py-2 pr-3 font-medium">Route Path</th>
+                                <th class="py-2 pr-3 font-medium">Type</th>
+                                <th class="py-2 text-right font-medium">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr v-for="perm in permissionAccesses.data" :key="perm.id" class="border-b last:border-0">
+                                <td class="py-2 pr-3">
+                                    <input
+                                        type="checkbox"
+                                        class="size-4 rounded border-input align-middle"
+                                        :checked="assigned.has(String(perm.id))"
+                                        :disabled="!selectedRoleId || toggling === perm.id || loadingAssigned"
+                                        @change="toggleRole(perm.id)"
+                                    />
+                                </td>
+                                <td class="py-2 pr-3">
+                                    <div class="font-medium">{{ perm.name }}</div>
+                                    <div v-if="perm.description" class="text-xs text-muted-foreground">{{ perm.description }}</div>
+                                </td>
+                                <td class="py-2 pr-3 font-mono text-xs">{{ perm.route_name || '-' }}</td>
+                                <td class="py-2 pr-3 font-mono text-xs">{{ perm.route_path || '-' }}</td>
+                                <td class="py-2 pr-3 text-xs text-muted-foreground">{{ perm.type || '-' }}</td>
+                                <td class="py-2">
+                                    <div class="flex justify-end gap-2">
+                                        <Button variant="outline" size="sm" as-child>
+                                            <Link :href="`/admin/permission-access/${perm.id}/edit`"><Pencil class="mr-1 size-3.5" />Edit</Link>
+                                        </Button>
+                                        <Button variant="destructive" size="sm" @click="destroyPermission(perm.id)">
+                                            <Trash2 class="mr-1 size-3.5" />Delete
+                                        </Button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <EmptyState v-else title="No permission access" description="Tambahkan permission access untuk route yang ingin dikontrol." />
+                <div class="flex items-center justify-between gap-3">
+                    <p class="text-xs text-muted-foreground">
+                        {{ loadingAssigned ? 'Loading role permissions...' : `Assigned to selected role: ${assigned.size}` }}
+                    </p>
+                    <Pagination :links="permissionAccesses.links" />
+                </div>
+            </CardContent>
+        </Card>
+    </div>
+</template>

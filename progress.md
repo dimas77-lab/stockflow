@@ -1,4 +1,4 @@
-﻿# StockFlow - Progress Tracker
+# StockFlow - Progress Tracker
 
 **Legenda Status:**
 - `[ ] PENDING` - Belum dikerjakan
@@ -7,9 +7,9 @@
 - `[!] FAILED` - Error / gagal karena limit (cek catatan error)
 - `[-] SKIPPED` - Sudah ada & lengkap sejak awal
 
-**Step Aktif Saat Ini:** `STEP-07A`
+**Step Aktif Saat Ini:** `STEP-08`
 **Last Updated:** `2026-12-22`
-**Catatan Resume / Error Terakhir:** `STEP-06 selesai. Web+API controllers dan routes simetris dibuat (auth sanctum, products/orders/stock movements/reports/notifications/admin RBAC). Belum di-commit.`
+**Catatan Resume / Error Terakhir:** `STEP-07B selesai. Pages Products/StockMovements/Orders (Index/Form/Show, dynamic items + live totals + status actions) dibuat. Belum di-commit.`
 
 ---
 
@@ -23,8 +23,8 @@
 | `STEP-04` | Services Layer - StockFlow Domain & ExportOrdersJob | `[x] DONE` | product/stock/order/dashboard/export + job |
 | `STEP-05` | Middleware `PermissionCheck`, Policies, FormRequests & API Resources | `[x] DONE` | full RBAC middleware + request/resource layer |
 | `STEP-06` | Controllers (Web & API terpisah) & Symmetric Routes | `[x] DONE` | web inertia + api sanctum + symmetric routes |
-| `STEP-07A` | Frontend Inertia Vue - Layout, Auth, Dashboard & RBAC Admin | `[ ] PENDING` | - |
-| `STEP-07B` | Frontend Inertia Vue - Products, Stock Movements & Dynamic Orders | `[ ] PENDING` | - |
+| `STEP-07A` | Frontend Inertia Vue - Layout, Auth, Dashboard & RBAC Admin | `[x] DONE` | +dashboard index, admin RBAC pages, UI components, sidebar menus |
+| `STEP-07B` | Frontend Inertia Vue - Products, Stock Movements & Dynamic Orders | `[x] DONE` | products/stock movements/orders pages + dynamic order form |
 | `STEP-08` | Factories, Seeders & Feature Tests | `[ ] PENDING` | - |
 | `STEP-09` | `.env.example` & `README.md` (Tinker Cheat Sheet) | `[ ] PENDING` | - |
 | `STEP-10` | *(BONUS Opsional)* Real-time Low-Stock Notification (Laravel Reverb) | `[ ] PENDING` | Skip sampai core selesai |
@@ -87,13 +87,21 @@
 - [x] `routes/web.php` & `routes/api.php` (simetris, permission.check, required endpoints + notifications endpoints)
 
 ### [STEP-07A]
-- [ ] Layout & UI components (`AppLayout`, `Pagination`, `StatusBadge`, `EmptyState`, `ErrorAlert`, `LoadingSpinner`)
-- [ ] `Auth/Login.vue`, `Dashboard/Index.vue`
-- [ ] `Admin/Users`, `Admin/Roles`, `Admin/PermissionAccess`, `Admin/PermissionFail`
+- [x] Layout & UI components (AppSidebar updated with dropdown menus/notifications, Pagination, StatusBadge, EmptyState, ErrorAlert, LoadingSpinner, usePermissions)
+- [x] uth/Login.vue (existing starter, compatible with Fortify; not rewritten)
+- [x] Dashboard/Index.vue (summary cards, low stock, top products, export queue/status/download)
+- [x] Admin/Users (Index.vue, Form.vue)
+- [x] Admin/Roles (Index.vue, Form.vue)
+- [x] Admin/PermissionAccess (Index.vue role toggle via API tree toggle, Form.vue)
+- [x] Admin/PermissionFail (Index.vue)
 
 ### [STEP-07B]
-- [ ] `Products/Index.vue`, `Products/Form.vue`, `StockMovements/Index.vue`
-- [ ] `Orders/Index.vue`, `Orders/Form.vue`, `Orders/Show.vue`
+- [x] Products/Index.vue (search debounce, category/low-stock filter, sort, pagination, low-stock highlight, stock-in modal, edit/deactivate)
+- [x] Products/Form.vue (create/edit + image preview; stock locked on edit)
+- [x] StockMovements/Index.vue
+- [x] Orders/Index.vue
+- [x] Orders/Form.vue (dynamic add/remove item rows tanpa reload, live subtotal/grand total)
+- [x] Orders/Show.vue (snapshot item pricing, status timeline, action buttons by role/status + error state)
 
 ### [STEP-08]
 - [ ] Factories (`Role`, `User`, `PermissionAccess`, `Product`, `StockMovement`, `Order`, `OrderItem`)

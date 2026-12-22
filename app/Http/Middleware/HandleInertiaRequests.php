@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Services\PermissionUserService;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 use Laravel\Fortify\Features;
@@ -16,6 +17,10 @@ class HandleInertiaRequests extends Middleware
      * @var string
      */
     protected $rootView = 'app';
+
+    public function __construct(
+        private readonly PermissionUserService $permissionUserService,
+    ) {}
 
     /**
      * Determines the current asset version.
@@ -36,7 +41,8 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
-        $user = $request->user();
+        $user = $request->user()?->loadMissing('role');
+        $isSuperAdmin = (bool) ($user?->role?->is_super_admin ?? false);
 
         return [
             ...parent::share($request),
@@ -46,12 +52,27 @@ class HandleInertiaRequests extends Middleware
                     'id' => (string) $user->id,
                     'name' => $user->name,
                     'email' => $user->email,
-                    'role' => $user->role ?? null,
-                    'is_super_admin' => (bool) ($user->role?->is_super_admin ?? false),
+                    'role' => $user->role ? [
+                        'id' => (string) $user->role->id,
+                        'name' => $user->role->name,
+                        'slug' => $user->role->slug,
+                        'is_super_admin' => $isSuperAdmin,
+                    ] : null,
+                    'is_super_admin' => $isSuperAdmin,
                 ] : null,
-                // STEP-05 will populate this from PermissionUserService for the authenticated user.
-                'permissions' => [],
+                'permissions' => $user
+                    ? ($isSuperAdmin ? ['*'] : $this->permissionUserService->getUserRouteNames((string) $user->id))
+                    : [],
                 'unreadNotificationsCount' => $user ? $user->unreadNotifications()->count() : 0,
+                'notifications' => $user
+                    ? $user->notifications()->latest()->limit(8)->get()->map(fn ($n) => [
+                        'id' => (string) $n->id,
+                        'type' => class_basename((string) $n->type),
+                        'data' => $n->data,
+                        'read_at' => $n->read_at?->toISOString(),
+                        'created_at' => $n->created_at?->toISOString(),
+                    ])->values()
+                    : [],
             ],
             'features' => [
                 'registrationEnabled' => Features::enabled(Features::registration()),
