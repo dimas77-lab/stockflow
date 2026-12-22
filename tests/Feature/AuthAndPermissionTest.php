@@ -29,6 +29,23 @@ test('sanctum login issues a usable bearer token', function () {
         ->assertJsonPath('message', 'Logged out.');
 });
 
+test('welcome and web login routes render and authenticate successfully', function () {
+    config(['app.key' => 'base64:'.base64_encode(str_repeat('d', 32))]);
+    $this->withoutVite();
+
+    $this->get('/')->assertOk();
+    $this->get('/login')->assertOk();
+
+    $user = User::factory()->create(['email' => 'web-user@example.com']);
+
+    $this->post('/login', [
+        'email' => 'web-user@example.com',
+        'password' => 'password',
+    ])->assertRedirect();
+
+    $this->assertAuthenticatedAs($user);
+});
+
 test('public web and api registration are disabled', function () {
     $this->get('/register')->assertNotFound();
     $this->post('/register', [
