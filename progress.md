@@ -7,9 +7,9 @@
 - `[!] FAILED` — Error / gagal karena limit (cek catatan error)
 - `[-] SKIPPED` — Sudah ada & lengkap sejak awal
 
-**Step Aktif Saat Ini:** `STEP-01`
+**Step Aktif Saat Ini:** `STEP-02`
 **Last Updated:** `2026-12-22`
-**Catatan Resume / Error Terakhir:** `STEP-00 selesai. install:api sempat timeout di shell; Sanctum sudah ada di composer, config/migration/routes/api.php disiapkan manual + bootstrap di-wire ke api.php.`
+**Catatan Resume / Error Terakhir:** `STEP-01 selesai. PermissionCheck dibuat sebagai stub pass-through agar alias bootstrap stabil; implementasi RBAC penuh di STEP-05.`
 
 ---
 
@@ -17,7 +17,7 @@
 | Step | Deskripsi | Status | Catatan |
 |---|---|---|---|
 | `STEP-00` | Setup `install:api`, Sanctum, ULID Users/Tokens/Passkeys, Notifications Table | `[x] DONE` | ULID + Sanctum + notifications siap |
-| `STEP-01` | Config Fortify, Middleware Bootstrap & Inertia v3 Share | `[ ] PENDING` | - |
+| `STEP-01` | Config Fortify, Middleware Bootstrap & Inertia v3 Share | `[x] DONE` | registration off default, alias middleware, inertia share |
 | `STEP-02` | `make:model -mfs`, Migrations (`*_create_...`), Enums & Models | `[ ] PENDING` | - |
 | `STEP-03` | Services Layer — RBAC & User Management | `[ ] PENDING` | - |
 | `STEP-04` | Services Layer — StockFlow Domain & ExportOrdersJob | `[ ] PENDING` | - |
@@ -46,11 +46,12 @@
 - [x] `routes/api.php` dibuat & `bootstrap/app.php` di-wire ke `api.php` (bagian install:api)
 
 ### [STEP-01]
-- [ ] `config/fortify.php`
-- [ ] `bootstrap/app.php`
-- [ ] `app/Providers/FortifyServiceProvider.php`
-- [ ] `app/Http/Middleware/EnsureFortifyFeatureEnabled.php`
-- [ ] `app/Http/Middleware/HandleInertiaRequests.php`
+- [x] `config/fortify.php` (`Features::registration()` dinonaktifkan default)
+- [x] `bootstrap/app.php` (alias `permission.check` & `fortify.feature`)
+- [x] `app/Providers/FortifyServiceProvider.php` (register view/action hanya saat registration enabled)
+- [x] `app/Http/Middleware/EnsureFortifyFeatureEnabled.php`
+- [x] `app/Http/Middleware/HandleInertiaRequests.php` (share auth.user/permissions/unreadNotificationsCount/features.registrationEnabled/flash)
+- [x] `app/Http/Middleware/PermissionCheck.php` (stub pass-through; full logic STEP-05)
 
 ### [STEP-02]
 - [ ] Artisan `make:model` / `make:migration` / `make:enum` executed
