@@ -3,9 +3,9 @@
 namespace App\Services;
 
 use App\Enums\StockMovementType;
-use App\Models\User;
 use App\Models\Product;
 use App\Models\StockMovement;
+use App\Models\User;
 use App\Notifications\LowStockNotification;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;

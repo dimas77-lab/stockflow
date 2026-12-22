@@ -4,8 +4,8 @@ namespace App\Http\Requests;
 
 use App\Models\PermissionAccess;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class PermissionAccessRequest extends FormRequest
 {

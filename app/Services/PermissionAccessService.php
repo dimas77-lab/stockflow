@@ -58,7 +58,7 @@ class PermissionAccessService
     {
         $parentId = $data['parent_permission_accesses_id'] ?? null;
 
-        $record = new PermissionAccess();
+        $record = new PermissionAccess;
         $record->parent_permission_accesses_id = $parentId;
         $record->permission_access_route_name = $data['permission_access_route_name'] ?? null;
         $record->permission_access_name = $data['permission_access_name'] ?? null;

@@ -2,7 +2,6 @@
 
 namespace App\Services;
 
-use App\Enums\StockMovementType;
 use App\Models\Product;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\UploadedFile;
@@ -85,7 +84,7 @@ class ProductService
         return DB::transaction(function () use ($data, $image, $actorUserId): Product {
             $initialStock = max(0, (int) ($data['stock'] ?? 0));
 
-            $product = new Product();
+            $product = new Product;
             $product->fill([
                 'sku' => $data['sku'],
                 'name' => $data['name'],

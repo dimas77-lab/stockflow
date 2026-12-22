@@ -3,8 +3,8 @@
 namespace Database\Factories;
 
 use App\Enums\StockMovementType;
-use App\Models\StockMovement;
 use App\Models\Product;
+use App\Models\StockMovement;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 

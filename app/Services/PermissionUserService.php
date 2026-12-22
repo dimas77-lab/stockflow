@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class PermissionUserService
 {
@@ -100,7 +101,7 @@ class PermissionUserService
                 ->all();
 
             $rows = array_map(static fn (string $permissionAccessId): array => [
-                'id' => (string) \Illuminate\Support\Str::ulid(),
+                'id' => (string) Str::ulid(),
                 'users_id' => (string) $user->id,
                 'permission_accesses_id' => $permissionAccessId,
                 'created_at' => now(),

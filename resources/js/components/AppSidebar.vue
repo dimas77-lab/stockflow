@@ -98,34 +98,45 @@ const mainNavItems = computed<NavItem[]>(() =>
         : [],
 );
 
-const showUsersMenu = computed(() => canAny(['admin.users.index', 'admin.roles.index']));
-const showPermissionMenu = computed(() => canAny(['admin.permission-access.index', 'admin.permission-fails.index']));
-const showProductsMenu = computed(() => canAny(['products.index', 'stock-movements.index']));
+const showUsersMenu = computed(() =>
+    canAny(['admin.users.index', 'admin.roles.index']),
+);
+const showPermissionMenu = computed(() =>
+    canAny(['admin.permission-access.index', 'admin.permission-fails.index']),
+);
+const showProductsMenu = computed(() =>
+    canAny(['products.index', 'stock-movements.index']),
+);
 const showOrdersMenu = computed(() => canAny(['orders.index']));
 const showNotifications = computed(() => can('notifications.index'));
 
 const userId = auth.value.user?.id;
 if (userId && showNotifications.value && import.meta.env.VITE_REVERB_APP_KEY) {
-    useEchoNotification<LowStockPayload>(`App.Models.User.${userId}`, (notification) => {
-        if (notifications.value.some((item) => item.id === notification.id)) {
-            return;
-        }
+    useEchoNotification<LowStockPayload>(
+        `App.Models.User.${userId}`,
+        (notification) => {
+            if (
+                notifications.value.some((item) => item.id === notification.id)
+            ) {
+                return;
+            }
 
-        notifications.value = [
-            {
-                id: notification.id,
-                type: notification.type,
-                data: {
-                    title: notification.title,
-                    message: notification.message,
+            notifications.value = [
+                {
+                    id: notification.id,
+                    type: notification.type,
+                    data: {
+                        title: notification.title,
+                        message: notification.message,
+                    },
+                    read_at: null,
+                    created_at: new Date().toISOString(),
                 },
-                read_at: null,
-                created_at: new Date().toISOString(),
-            },
-            ...notifications.value,
-        ].slice(0, 8);
-        unreadCount.value += 1;
-    });
+                ...notifications.value,
+            ].slice(0, 8);
+            unreadCount.value += 1;
+        },
+    );
 }
 
 const footerNavItems: NavItem[] = [];
@@ -144,7 +155,11 @@ function markRead(id: string) {
         <SidebarHeader>
             <SidebarMenu>
                 <SidebarMenuItem>
-                    <SidebarMenuButton v-if="can('dashboard')" size="lg" as-child>
+                    <SidebarMenuButton
+                        v-if="can('dashboard')"
+                        size="lg"
+                        as-child
+                    >
                         <Link :href="dashboard()">
                             <AppLogo />
                         </Link>
@@ -159,22 +174,31 @@ function markRead(id: string) {
         <SidebarContent>
             <NavMain v-if="mainNavItems.length" :items="mainNavItems" />
 
-            <SidebarGroup v-if="showProductsMenu || showOrdersMenu" class="px-2 py-0">
+            <SidebarGroup
+                v-if="showProductsMenu || showOrdersMenu"
+                class="px-2 py-0"
+            >
                 <SidebarGroupLabel>Inventory</SidebarGroupLabel>
                 <SidebarMenu>
                     <SidebarMenuItem v-if="canAny(['products.index'])">
                         <SidebarMenuButton as-child tooltip="Products">
-                            <Link href="/products"><Package /><span>Products</span></Link>
+                            <Link href="/products"
+                                ><Package /><span>Products</span></Link
+                            >
                         </SidebarMenuButton>
                     </SidebarMenuItem>
                     <SidebarMenuItem v-if="canAny(['stock-movements.index'])">
                         <SidebarMenuButton as-child tooltip="Stock Movements">
-                            <Link href="/stock-movements"><Boxes /><span>Stock Movements</span></Link>
+                            <Link href="/stock-movements"
+                                ><Boxes /><span>Stock Movements</span></Link
+                            >
                         </SidebarMenuButton>
                     </SidebarMenuItem>
                     <SidebarMenuItem v-if="showOrdersMenu">
                         <SidebarMenuButton as-child tooltip="Orders">
-                            <Link href="/orders"><ShoppingCart /><span>Orders</span></Link>
+                            <Link href="/orders"
+                                ><ShoppingCart /><span>Orders</span></Link
+                            >
                         </SidebarMenuButton>
                     </SidebarMenuItem>
                 </SidebarMenu>
@@ -189,14 +213,22 @@ function markRead(id: string) {
                             <span>Users</span>
                         </SidebarMenuButton>
                         <SidebarMenuSub>
-                            <SidebarMenuSubItem v-if="canAny(['admin.users.index'])">
+                            <SidebarMenuSubItem
+                                v-if="canAny(['admin.users.index'])"
+                            >
                                 <SidebarMenuSubButton as-child>
-                                    <Link href="/admin/users"><span>User</span></Link>
+                                    <Link href="/admin/users"
+                                        ><span>User</span></Link
+                                    >
                                 </SidebarMenuSubButton>
                             </SidebarMenuSubItem>
-                            <SidebarMenuSubItem v-if="canAny(['admin.roles.index'])">
+                            <SidebarMenuSubItem
+                                v-if="canAny(['admin.roles.index'])"
+                            >
                                 <SidebarMenuSubButton as-child>
-                                    <Link href="/admin/roles"><span>Role</span></Link>
+                                    <Link href="/admin/roles"
+                                        ><span>Role</span></Link
+                                    >
                                 </SidebarMenuSubButton>
                             </SidebarMenuSubItem>
                         </SidebarMenuSub>
@@ -213,24 +245,40 @@ function markRead(id: string) {
                             <span>Permission</span>
                         </SidebarMenuButton>
                         <SidebarMenuSub>
-                            <SidebarMenuSubItem v-if="canAny(['admin.permission-access.index'])">
+                            <SidebarMenuSubItem
+                                v-if="canAny(['admin.permission-access.index'])"
+                            >
                                 <SidebarMenuSubButton as-child>
-                                    <Link href="/admin/permission-access"><span>Permission Access</span></Link>
+                                    <Link href="/admin/permission-access"
+                                        ><span>Permission Access</span></Link
+                                    >
                                 </SidebarMenuSubButton>
                             </SidebarMenuSubItem>
-                            <SidebarMenuSubItem v-if="canAny(['admin.permission-access.index'])">
+                            <SidebarMenuSubItem
+                                v-if="canAny(['admin.permission-access.index'])"
+                            >
                                 <SidebarMenuSubButton as-child>
-                                    <Link href="/admin/permission-access"><span>Permission Auth</span></Link>
+                                    <Link href="/admin/permission-access"
+                                        ><span>Permission Auth</span></Link
+                                    >
                                 </SidebarMenuSubButton>
                             </SidebarMenuSubItem>
-                            <SidebarMenuSubItem v-if="canAny(['admin.permission-access.index'])">
+                            <SidebarMenuSubItem
+                                v-if="canAny(['admin.permission-access.index'])"
+                            >
                                 <SidebarMenuSubButton as-child>
-                                    <Link href="/admin/permission-access"><span>Permission Role</span></Link>
+                                    <Link href="/admin/permission-access"
+                                        ><span>Permission Role</span></Link
+                                    >
                                 </SidebarMenuSubButton>
                             </SidebarMenuSubItem>
-                            <SidebarMenuSubItem v-if="canAny(['admin.permission-fails.index'])">
+                            <SidebarMenuSubItem
+                                v-if="canAny(['admin.permission-fails.index'])"
+                            >
                                 <SidebarMenuSubButton as-child>
-                                    <Link href="/admin/permission-fails"><span>Permission Fail</span></Link>
+                                    <Link href="/admin/permission-fails"
+                                        ><span>Permission Fail</span></Link
+                                    >
                                 </SidebarMenuSubButton>
                             </SidebarMenuSubItem>
                         </SidebarMenuSub>
@@ -244,30 +292,91 @@ function markRead(id: string) {
                 <SidebarMenuItem>
                     <DropdownMenu>
                         <DropdownMenuTrigger as-child>
-                            <SidebarMenuButton tooltip="Notifications" class="justify-between">
-                                <span class="flex items-center gap-2"><Bell class="size-4" /><span>Notifications</span></span>
-                                <Badge v-if="unreadCount > 0" variant="destructive" class="ml-auto">{{ unreadCount }}</Badge>
+                            <SidebarMenuButton
+                                tooltip="Notifications"
+                                class="justify-between"
+                            >
+                                <span class="flex items-center gap-2"
+                                    ><Bell class="size-4" /><span
+                                        >Notifications</span
+                                    ></span
+                                >
+                                <Badge
+                                    v-if="unreadCount > 0"
+                                    variant="destructive"
+                                    class="ml-auto"
+                                    >{{ unreadCount }}</Badge
+                                >
                             </SidebarMenuButton>
                         </DropdownMenuTrigger>
-                        <DropdownMenuContent align="start" side="right" class="w-80">
-                            <DropdownMenuLabel class="flex items-center justify-between">
+                        <DropdownMenuContent
+                            align="start"
+                            side="right"
+                            class="w-80"
+                        >
+                            <DropdownMenuLabel
+                                class="flex items-center justify-between"
+                            >
                                 <span>Notifications</span>
-                                <button v-if="unreadCount > 0 && can('notifications.mark-all-read')" type="button" class="text-xs font-normal text-primary underline" @click="markAllRead">Mark all as read</button>
+                                <button
+                                    v-if="
+                                        unreadCount > 0 &&
+                                        can('notifications.mark-all-read')
+                                    "
+                                    type="button"
+                                    class="text-xs font-normal text-primary underline"
+                                    @click="markAllRead"
+                                >
+                                    Mark all as read
+                                </button>
                             </DropdownMenuLabel>
                             <DropdownMenuSeparator />
                             <DropdownMenuGroup v-if="notifications.length">
-                                <DropdownMenuItem v-for="n in notifications" :key="n.id" class="flex flex-col items-start gap-1 py-2" @select.prevent="!n.read_at && can('notifications.read') && markRead(n.id)">
+                                <DropdownMenuItem
+                                    v-for="n in notifications"
+                                    :key="n.id"
+                                    class="flex flex-col items-start gap-1 py-2"
+                                    @select.prevent="
+                                        !n.read_at &&
+                                        can('notifications.read') &&
+                                        markRead(n.id)
+                                    "
+                                >
                                     <div class="flex w-full items-center gap-2">
-                                        <span class="line-clamp-1 text-sm font-medium">{{ (n.data?.title as string) || n.type }}</span>
-                                        <span v-if="!n.read_at" class="ml-auto size-2 shrink-0 rounded-full bg-primary" />
+                                        <span
+                                            class="line-clamp-1 text-sm font-medium"
+                                            >{{
+                                                (n.data?.title as string) ||
+                                                n.type
+                                            }}</span
+                                        >
+                                        <span
+                                            v-if="!n.read_at"
+                                            class="ml-auto size-2 shrink-0 rounded-full bg-primary"
+                                        />
                                     </div>
-                                    <span class="line-clamp-2 text-xs text-muted-foreground">{{ (n.data?.message as string) || 'No details' }}</span>
+                                    <span
+                                        class="line-clamp-2 text-xs text-muted-foreground"
+                                        >{{
+                                            (n.data?.message as string) ||
+                                            'No details'
+                                        }}</span
+                                    >
                                 </DropdownMenuItem>
                             </DropdownMenuGroup>
-                            <div v-else class="px-2 py-6 text-center text-sm text-muted-foreground">No notifications</div>
+                            <div
+                                v-else
+                                class="px-2 py-6 text-center text-sm text-muted-foreground"
+                            >
+                                No notifications
+                            </div>
                             <DropdownMenuSeparator />
                             <DropdownMenuItem as-child>
-                                <Link href="/notifications" class="w-full justify-center">View all</Link>
+                                <Link
+                                    href="/notifications"
+                                    class="w-full justify-center"
+                                    >View all</Link
+                                >
                             </DropdownMenuItem>
                         </DropdownMenuContent>
                     </DropdownMenu>

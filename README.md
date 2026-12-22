@@ -46,10 +46,10 @@ Queue worker wajib aktif agar ekspor dan event broadcast yang diantrekan dapat d
 
 Seeder lokal membuat akun demo dengan password acak 32 karakter. Email tetap menjadi identifier login; password bukan email dan tidak memiliki nilai default bersama. Password baru ditampilkan satu kali di output `php artisan migrate --seed` atau saat akun lama dengan password default diputar. Simpan output tersebut dengan aman. Seeder data demo dilewati di production.
 
-| Role | Email login | Cakupan |
-|---|---|---|
-| Admin | `admin@example.com` | Super-admin; melewati pemeriksaan permission |
-| Sales | `sales@example.com` | Dashboard, katalog yang diizinkan, ekspor, dan pengelolaan pesanan sendiri; tidak dapat membuka halaman admin |
+| Role      | Email login             | Cakupan                                                                                                       |
+| --------- | ----------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Admin     | `admin@example.com`     | Super-admin; melewati pemeriksaan permission                                                                  |
+| Sales     | `sales@example.com`     | Dashboard, katalog yang diizinkan, ekspor, dan pengelolaan pesanan sendiri; tidak dapat membuka halaman admin |
 | Warehouse | `warehouse@example.com` | Dashboard, stok, pergerakan stok, notifikasi, dan aksi gudang pada pesanan; tidak dapat membuka halaman admin |
 
 Masukkan email di atas sebagai nama login dan password acak yang dicetak seeder pada kolom password. Jangan menyalin password ke README, source control, atau production. Jika output hilang, setel ulang password akun lokal melalui panel admin atau Tinker. Registrasi publik dimatikan secara default; akun juga dapat memperoleh token API lewat `POST /api/login`.
@@ -66,37 +66,37 @@ Admin memiliki flag `is_super_admin`. Seeder memberi semua permission kepada rol
 
 Semua endpoint di bawah memakai prefix `/api`. Kecuali `POST /login` dan registrasi (nonaktif default), endpoint memerlukan autentikasi Sanctum dan permission route terkait.
 
-| Method | Path | Keterangan |
-|---|---|---|
-| `POST` | `/login` | Login dan membuat bearer token |
-| `POST` | `/register` | Registrasi; fitur dimatikan default |
-| `POST` | `/logout` | Revoke token aktif |
-| `GET` | `/dashboard` | Ringkasan dashboard |
-| `GET`, `POST` | `/products` | Daftar dan buat produk |
-| `GET`, `PUT`, `PATCH`, `DELETE` | `/products/{product}` | Lihat, ubah, atau nonaktifkan produk |
-| `POST` | `/products/{product}/stock-in` | Catat stok masuk |
-| `GET` | `/stock-movements` | Riwayat pergerakan stok |
-| `GET`, `POST` | `/orders` | Daftar dan buat draft pesanan |
-| `GET`, `PUT`, `PATCH` | `/orders/{order}` | Lihat atau ubah draft |
-| `POST` | `/orders/{order}/confirm` | Konfirmasi dan reservasi stok |
-| `POST` | `/orders/{order}/fulfil` | Penuhi pesanan |
-| `POST` | `/orders/{order}/cancel` | Batalkan draft/confirmed order |
-| `GET` | `/reports/orders/exports` | Daftar ekspor milik user |
-| `POST` | `/reports/orders/export` | Antrekan ekspor CSV/XLSX |
-| `GET` | `/reports/orders/export/{exportLog}/download` | Unduh ekspor selesai |
-| `GET` | `/notifications` | Daftar notifikasi |
-| `POST` | `/notifications/mark-all-read` | Tandai semua notifikasi sebagai dibaca |
-| `POST` | `/notifications/{notification}/read` | Tandai satu notifikasi sebagai dibaca |
-| `GET`, `POST` | `/admin/users` | Daftar dan buat user |
-| `GET`, `PUT`, `PATCH`, `DELETE` | `/admin/users/{user}` | Lihat, ubah, atau nonaktifkan user |
-| `GET`, `POST` | `/admin/roles` | Daftar dan buat role |
-| `GET`, `PUT`, `PATCH`, `DELETE` | `/admin/roles/{role}` | Lihat, ubah, atau hapus role |
-| `GET`, `POST` | `/admin/permission-access` | Daftar dan buat permission route |
-| `GET`, `PUT`, `PATCH`, `DELETE` | `/admin/permission-access/{permissionAccess}` | Lihat, ubah, atau hapus permission |
-| `POST` | `/admin/permission-access/{permissionAccess}/toggle-role` | Toggle permission beserta pohon child untuk role |
-| `POST` | `/admin/permission-access/{permissionAccess}/toggle-user` | Toggle permission beserta pohon child untuk user |
-| `GET`, `DELETE` | `/admin/permission-fails` | Daftar dan hapus catatan kegagalan permission |
-| `GET` | `/admin/permission-fails/{permissionFail}` | Lihat catatan kegagalan permission |
+| Method                          | Path                                                      | Keterangan                                       |
+| ------------------------------- | --------------------------------------------------------- | ------------------------------------------------ |
+| `POST`                          | `/login`                                                  | Login dan membuat bearer token                   |
+| `POST`                          | `/register`                                               | Registrasi; fitur dimatikan default              |
+| `POST`                          | `/logout`                                                 | Revoke token aktif                               |
+| `GET`                           | `/dashboard`                                              | Ringkasan dashboard                              |
+| `GET`, `POST`                   | `/products`                                               | Daftar dan buat produk                           |
+| `GET`, `PUT`, `PATCH`, `DELETE` | `/products/{product}`                                     | Lihat, ubah, atau nonaktifkan produk             |
+| `POST`                          | `/products/{product}/stock-in`                            | Catat stok masuk                                 |
+| `GET`                           | `/stock-movements`                                        | Riwayat pergerakan stok                          |
+| `GET`, `POST`                   | `/orders`                                                 | Daftar dan buat draft pesanan                    |
+| `GET`, `PUT`, `PATCH`           | `/orders/{order}`                                         | Lihat atau ubah draft                            |
+| `POST`                          | `/orders/{order}/confirm`                                 | Konfirmasi dan reservasi stok                    |
+| `POST`                          | `/orders/{order}/fulfil`                                  | Penuhi pesanan                                   |
+| `POST`                          | `/orders/{order}/cancel`                                  | Batalkan draft/confirmed order                   |
+| `GET`                           | `/reports/orders/exports`                                 | Daftar ekspor milik user                         |
+| `POST`                          | `/reports/orders/export`                                  | Antrekan ekspor CSV/XLSX                         |
+| `GET`                           | `/reports/orders/export/{exportLog}/download`             | Unduh ekspor selesai                             |
+| `GET`                           | `/notifications`                                          | Daftar notifikasi                                |
+| `POST`                          | `/notifications/mark-all-read`                            | Tandai semua notifikasi sebagai dibaca           |
+| `POST`                          | `/notifications/{notification}/read`                      | Tandai satu notifikasi sebagai dibaca            |
+| `GET`, `POST`                   | `/admin/users`                                            | Daftar dan buat user                             |
+| `GET`, `PUT`, `PATCH`, `DELETE` | `/admin/users/{user}`                                     | Lihat, ubah, atau nonaktifkan user               |
+| `GET`, `POST`                   | `/admin/roles`                                            | Daftar dan buat role                             |
+| `GET`, `PUT`, `PATCH`, `DELETE` | `/admin/roles/{role}`                                     | Lihat, ubah, atau hapus role                     |
+| `GET`, `POST`                   | `/admin/permission-access`                                | Daftar dan buat permission route                 |
+| `GET`, `PUT`, `PATCH`, `DELETE` | `/admin/permission-access/{permissionAccess}`             | Lihat, ubah, atau hapus permission               |
+| `POST`                          | `/admin/permission-access/{permissionAccess}/toggle-role` | Toggle permission beserta pohon child untuk role |
+| `POST`                          | `/admin/permission-access/{permissionAccess}/toggle-user` | Toggle permission beserta pohon child untuk user |
+| `GET`, `DELETE`                 | `/admin/permission-fails`                                 | Daftar dan hapus catatan kegagalan permission    |
+| `GET`                           | `/admin/permission-fails/{permissionFail}`                | Lihat catatan kegagalan permission               |
 
 Contoh login API lokal:
 
@@ -122,17 +122,17 @@ Gunakan token pada respons sebagai `Authorization: Bearer <token>` untuk endpoin
 
 ## Library dan AI tooling
 
-| Library/tool | Penggunaan |
-|---|---|
-| Laravel | Backend, routing, ORM, queue, notifications, validation |
-| Laravel Fortify | Login, verifikasi email, two-factor, passkeys; registrasi dimatikan default |
-| Laravel Sanctum | Bearer token untuk API |
-| Inertia Laravel + Vue 3 | UI web SPA tanpa API client terpisah |
-| Laravel Wayfinder | Helper route/action bertipe untuk frontend |
-| Pest | Feature dan unit tests |
-| Faker | Data factory dan test |
-| Laravel Boost | Tooling development dan konteks Laravel untuk coding assistant |
-| GitHub Copilot | Bantuan implementasi dan dokumentasi; perubahan tetap ditinjau dan divalidasi melalui test |
+| Library/tool            | Penggunaan                                                                                 |
+| ----------------------- | ------------------------------------------------------------------------------------------ |
+| Laravel                 | Backend, routing, ORM, queue, notifications, validation                                    |
+| Laravel Fortify         | Login, verifikasi email, two-factor, passkeys; registrasi dimatikan default                |
+| Laravel Sanctum         | Bearer token untuk API                                                                     |
+| Inertia Laravel + Vue 3 | UI web SPA tanpa API client terpisah                                                       |
+| Laravel Wayfinder       | Helper route/action bertipe untuk frontend                                                 |
+| Pest                    | Feature dan unit tests                                                                     |
+| Faker                   | Data factory dan test                                                                      |
+| Laravel Boost           | Tooling development dan konteks Laravel untuk coding assistant                             |
+| GitHub Copilot          | Bantuan implementasi dan dokumentasi; perubahan tetap ditinjau dan divalidasi melalui test |
 
 Jangan menaruh `.env`, token, atau kredensial di prompt maupun commit. Tinjau kode yang dihasilkan AI sebelum digunakan di production.
 

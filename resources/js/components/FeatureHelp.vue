@@ -110,7 +110,8 @@ const helpByPage: Record<string, HelpContent> = {
     },
     'Admin/PermissionAccess/Index': {
         title: 'Permission Access',
-        purpose: 'Mengatur izin berbasis route untuk role dan pengecualian per pengguna.',
+        purpose:
+            'Mengatur izin berbasis route untuk role dan pengecualian per pengguna.',
         usage: 'Pilih Role atau User khusus, cari route, lalu centang akses. Memilih node parent menerapkan izin ke semua child; perubahan role menyinkronkan ulang akses efektif user.',
     },
     'Admin/PermissionAccess/Form': {
@@ -120,7 +121,8 @@ const helpByPage: Record<string, HelpContent> = {
     },
     'Admin/PermissionFail/Index': {
         title: 'Log akses ditolak',
-        purpose: 'Mengaudit permintaan route yang ditolak atau belum terdaftar.',
+        purpose:
+            'Mengaudit permintaan route yang ditolak atau belum terdaftar.',
         usage: 'Gunakan route, status, dan jumlah hit untuk menyelidiki. Hapus catatan hanya setelah audit selesai.',
     },
     'settings/Profile': {
@@ -140,15 +142,18 @@ const helpByPage: Record<string, HelpContent> = {
     },
 };
 
-const help = computed(() => helpByPage[page.component] ?? {
-    title: 'Panduan halaman',
-    purpose: 'Ringkasan tujuan halaman ini.',
-    usage: 'Gunakan kontrol yang tersedia. Akses dan aksi dibatasi oleh permission akun.',
-});
+const help = computed(
+    () =>
+        helpByPage[page.component] ?? {
+            title: 'Panduan halaman',
+            purpose: 'Ringkasan tujuan halaman ini.',
+            usage: 'Gunakan kontrol yang tersedia. Akses dan aksi dibatasi oleh permission akun.',
+        },
+);
 </script>
 
 <template>
-    <div class="fixed bottom-5 right-5 z-50">
+    <div class="fixed right-5 bottom-5 z-50">
         <section
             v-if="open"
             class="mb-3 w-[min(22rem,calc(100vw-2rem))] rounded-xl border bg-popover p-4 text-popover-foreground shadow-xl"
@@ -156,18 +161,29 @@ const help = computed(() => helpByPage[page.component] ?? {
             aria-labelledby="feature-help-title"
         >
             <div class="mb-2 flex items-center justify-between gap-3">
-                <h2 id="feature-help-title" class="font-semibold">{{ help.title }}</h2>
-                <button type="button" class="rounded-md p-1 text-muted-foreground hover:bg-muted" aria-label="Tutup panduan" @click="open = false">
+                <h2 id="feature-help-title" class="font-semibold">
+                    {{ help.title }}
+                </h2>
+                <button
+                    type="button"
+                    class="rounded-md p-1 text-muted-foreground hover:bg-muted"
+                    aria-label="Tutup panduan"
+                    @click="open = false"
+                >
                     <X class="size-4" />
                 </button>
             </div>
             <p class="text-sm"><strong>Tujuan:</strong> {{ help.purpose }}</p>
-            <p class="mt-2 text-sm text-muted-foreground"><strong>Cara pakai:</strong> {{ help.usage }}</p>
+            <p class="mt-2 text-sm text-muted-foreground">
+                <strong>Cara pakai:</strong> {{ help.usage }}
+            </p>
         </section>
         <button
             type="button"
-            class="ml-auto flex size-11 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            :aria-label="open ? 'Tutup panduan halaman' : 'Buka panduan halaman'"
+            class="ml-auto flex size-11 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition hover:scale-105 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            :aria-label="
+                open ? 'Tutup panduan halaman' : 'Buka panduan halaman'
+            "
             :aria-expanded="open"
             @click="open = !open"
         >

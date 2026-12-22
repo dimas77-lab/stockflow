@@ -8,13 +8,34 @@ const props = defineProps<{
 
 const variant = computed(() => {
     const s = props.status.toLowerCase();
-    if (['active', 'completed', 'fulfilled', 'success', 'done', 'in'].includes(s)) return 'default' as const;
-    if (['pending', 'draft', 'queued', 'processing', 'low'].includes(s)) return 'secondary' as const;
-    if (['inactive', 'cancelled', 'failed', 'out', 'danger', '403', '404'].includes(s)) return 'destructive' as const;
+    if (
+        ['active', 'completed', 'fulfilled', 'success', 'done', 'in'].includes(
+            s,
+        )
+    )
+        return 'default' as const;
+    if (['pending', 'draft', 'queued', 'processing', 'low'].includes(s))
+        return 'secondary' as const;
+    if (
+        [
+            'inactive',
+            'cancelled',
+            'failed',
+            'out',
+            'danger',
+            '403',
+            '404',
+        ].includes(s)
+    )
+        return 'destructive' as const;
     return 'outline' as const;
 });
 
-const label = computed(() => props.status.replace(/[_-]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()));
+const label = computed(() =>
+    props.status
+        .replace(/[_-]+/g, ' ')
+        .replace(/\b\w/g, (c) => c.toUpperCase()),
+);
 </script>
 
 <template>

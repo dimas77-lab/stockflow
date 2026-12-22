@@ -6,6 +6,7 @@ use App\Enums\OrderStatus;
 use App\Jobs\ExportOrdersJob;
 use App\Models\ExportLog;
 use App\Models\Order;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Storage;
 
 class OrderExportService
@@ -71,7 +72,7 @@ class OrderExportService
     }
 
     /**
-     * @param  \Illuminate\Database\Eloquent\Builder<Order>  $query
+     * @param  Builder<Order>  $query
      */
     private function writeCsv($query, string $fullPath): void
     {
@@ -119,7 +120,7 @@ class OrderExportService
     /**
      * Minimal XLSX writer (no external dependency). Uses inline strings.
      *
-     * @param  \Illuminate\Database\Eloquent\Builder<Order>  $query
+     * @param  Builder<Order>  $query
      */
     private function writeXlsx($query, string $fullPath): void
     {
@@ -165,7 +166,7 @@ class OrderExportService
             .'<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>'
             .'</Relationships>';
 
-        $zip = new \ZipArchive();
+        $zip = new \ZipArchive;
         if ($zip->open($fullPath, \ZipArchive::CREATE | \ZipArchive::OVERWRITE) !== true) {
             throw new \RuntimeException('Unable to create XLSX file.');
         }

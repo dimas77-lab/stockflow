@@ -1,11 +1,14 @@
 <script setup lang="ts">
 import { LoaderCircle } from '@lucide/vue';
 
-withDefaults(defineProps<{
-    label?: string;
-}>(), {
-    label: 'Loading...',
-});
+withDefaults(
+    defineProps<{
+        label?: string;
+    }>(),
+    {
+        label: 'Loading...',
+    },
+);
 </script>
 
 <template>

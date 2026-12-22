@@ -6,6 +6,7 @@ use App\Models\PermissionRole;
 use App\Models\Role;
 use App\Models\User;
 use App\Services\PermissionRoleService;
+use App\Services\RoleService;
 use Database\Seeders\DemoDataSeeder;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Support\Facades\Hash;
@@ -173,7 +174,7 @@ test('assigning route permissions is repeatable and synchronizes current role us
 });
 
 test('role slug is generated from its display name', function () {
-    $role = app(\App\Services\RoleService::class)->store([
+    $role = app(RoleService::class)->store([
         'name' => 'Warehouse Support',
         'slug' => 'manually-entered',
     ]);

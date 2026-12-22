@@ -13,7 +13,10 @@ defineProps<{
 </script>
 
 <template>
-    <nav v-if="links && links.length > 3" class="flex flex-wrap items-center gap-1">
+    <nav
+        v-if="links && links.length > 3"
+        class="flex flex-wrap items-center gap-1"
+    >
         <template v-for="(link, index) in links" :key="index">
             <span
                 v-if="!link.url"
@@ -24,7 +27,11 @@ defineProps<{
                 v-else
                 :href="link.url"
                 class="inline-flex h-9 min-w-9 items-center justify-center rounded-md border px-3 text-sm transition-colors"
-                :class="link.active ? 'bg-primary text-primary-foreground border-primary' : 'bg-background hover:bg-accent'"
+                :class="
+                    link.active
+                        ? 'border-primary bg-primary text-primary-foreground'
+                        : 'bg-background hover:bg-accent'
+                "
                 preserve-scroll
                 preserve-state
                 v-html="link.label"
