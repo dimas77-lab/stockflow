@@ -7,9 +7,9 @@
 - `[!] FAILED` - Error / gagal karena limit (cek catatan error)
 - `[-] SKIPPED` - Sudah ada & lengkap sejak awal
 
-**Step Aktif Saat Ini:** `STEP-04`
+**Step Aktif Saat Ini:** `STEP-05`
 **Last Updated:** `2026-12-22`
-**Catatan Resume / Error Terakhir:** `STEP-03 selesai. Services RBAC+User dibuat (allowlist search, toggle tree role/user, sync, record permission fail). Belum di-commit sesuai instruksi user.`
+**Catatan Resume / Error Terakhir:** `STEP-04 selesai. Service StockFlow + ExportOrdersJob dibuat (lockForUpdate, transaksi, server-side totals, chunked CSV/XLSX export). Fix: BOM UTF-8 dibuang dari model/service/middleware/migration yang ter-generate via PowerShell here-string (penyebab FatalError namespace). Belum di-commit.`
 
 ---
 
@@ -20,7 +20,7 @@
 | `STEP-01` | Config Fortify, Middleware Bootstrap & Inertia v3 Share | `[x] DONE` | registration off default, alias middleware, inertia share |
 | `STEP-02` | `make:model -mfs`, Migrations (`*_create_...`), Enums & Models | `[x] DONE` | migrations + enums + models + relations/casts |
 | `STEP-03` | Services Layer - RBAC & User Management | `[x] DONE` | role/permission/user/fail/user services |
-| `STEP-04` | Services Layer - StockFlow Domain & ExportOrdersJob | `[ ] PENDING` | - |
+| `STEP-04` | Services Layer - StockFlow Domain & ExportOrdersJob | `[x] DONE` | product/stock/order/dashboard/export + job |
 | `STEP-05` | Middleware `PermissionCheck`, Policies, FormRequests & API Resources | `[ ] PENDING` | - |
 | `STEP-06` | Controllers (Web & API terpisah) & Symmetric Routes | `[ ] PENDING` | - |
 | `STEP-07A` | Frontend Inertia Vue - Layout, Auth, Dashboard & RBAC Admin | `[ ] PENDING` | - |
@@ -68,7 +68,12 @@
 - [x] `app/Services/UserService.php` (CRUD/deactivate, inject PermissionUserService, createUserWithRole)
 
 ### [STEP-04]
-- [ ] `ProductService`, `StockMovementService`, `OrderService`, `DashboardService`, `OrderExportService`, `ExportOrdersJob`
+- [x] `app/Services/ProductService.php` (paginate filter/sort allowlist, store/update/deactivate, image public disk, initial stock via StockMovementService)
+- [x] `app/Services/StockMovementService.php` (recordMovement in caller tx, recordIncomingStock tx+lockForUpdate, paginate eager load)
+- [x] `app/Services/OrderService.php` (paginate own-only option, draft create/update server totals+snapshots, confirm/fulfil/cancel tx+ordered product locks+movements)
+- [x] `app/Services/DashboardService.php` (today sales, status counts, low stock, top 5 month)
+- [x] `app/Services/OrderExportService.php` (queue export, CSV chunked stream, minimal XLSX writer)
+- [x] `app/Jobs/ExportOrdersJob.php`
 
 ### [STEP-05]
 - [ ] `PermissionCheck` middleware
