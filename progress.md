@@ -7,9 +7,9 @@
 - `[!] FAILED` - Error / gagal karena limit (cek catatan error)
 - `[-] SKIPPED` - Sudah ada & lengkap sejak awal
 
-**Step Aktif Saat Ini:** `STEP-06`
+**Step Aktif Saat Ini:** `STEP-07A`
 **Last Updated:** `2026-12-22`
-**Catatan Resume / Error Terakhir:** `STEP-05 selesai. PermissionCheck full, 3 policies, 9 FormRequest, 10 API Resource dibuat. Belum di-commit.`
+**Catatan Resume / Error Terakhir:** `STEP-06 selesai. Web+API controllers dan routes simetris dibuat (auth sanctum, products/orders/stock movements/reports/notifications/admin RBAC). Belum di-commit.`
 
 ---
 
@@ -22,7 +22,7 @@
 | `STEP-03` | Services Layer - RBAC & User Management | `[x] DONE` | role/permission/user/fail/user services |
 | `STEP-04` | Services Layer - StockFlow Domain & ExportOrdersJob | `[x] DONE` | product/stock/order/dashboard/export + job |
 | `STEP-05` | Middleware `PermissionCheck`, Policies, FormRequests & API Resources | `[x] DONE` | full RBAC middleware + request/resource layer |
-| `STEP-06` | Controllers (Web & API terpisah) & Symmetric Routes | `[ ] PENDING` | - |
+| `STEP-06` | Controllers (Web & API terpisah) & Symmetric Routes | `[x] DONE` | web inertia + api sanctum + symmetric routes |
 | `STEP-07A` | Frontend Inertia Vue - Layout, Auth, Dashboard & RBAC Admin | `[ ] PENDING` | - |
 | `STEP-07B` | Frontend Inertia Vue - Products, Stock Movements & Dynamic Orders | `[ ] PENDING` | - |
 | `STEP-08` | Factories, Seeders & Feature Tests | `[ ] PENDING` | - |
@@ -82,9 +82,9 @@
 - [x] API Resources (`UserResource`, `RoleResource`, `PermissionAccessResource`, `PermissionFailResource`, `ProductResource`, `StockMovementResource`, `OrderResource`, `OrderItemResource`, `DashboardResource`, `ExportLogResource`)
 
 ### [STEP-06]
-- [ ] Web Controllers (`Dashboard`, `Product`, `StockMovement`, `Order`, `ReportExport`, `Notification`, `Admin/User`, `Admin/Role`, `Admin/PermissionAccess`, `Admin/PermissionFail`)
-- [ ] API Controllers (`Auth`, `Dashboard`, `Product`, `StockMovement`, `Order`, `ReportExport`, `Notification`, `Admin/User`, `Admin/Role`, `Admin/PermissionAccess`, `Admin/PermissionFail`)
-- [ ] `routes/web.php` & `routes/api.php`
+- [x] Web Controllers (`Web/DashboardController`, `Web/ProductController`, `Web/StockMovementController`, `Web/OrderController`, `Web/ReportExportController`, `Web/NotificationController` bulk mark-all-read, `Web/Admin/UserController`, `Web/Admin/RoleController`, `Web/Admin/PermissionAccessController`, `Web/Admin/PermissionFailController`)
+- [x] API Controllers (`Api/AuthController` login/register/logout Sanctum, `Api/DashboardController`, `Api/ProductController`, `Api/StockMovementController`, `Api/OrderController`, `Api/ReportExportController`, `Api/NotificationController`, `Api/Admin/UserController`, `Api/Admin/RoleController`, `Api/Admin/PermissionAccessController`, `Api/Admin/PermissionFailController`)
+- [x] `routes/web.php` & `routes/api.php` (simetris, permission.check, required endpoints + notifications endpoints)
 
 ### [STEP-07A]
 - [ ] Layout & UI components (`AppLayout`, `Pagination`, `StatusBadge`, `EmptyState`, `ErrorAlert`, `LoadingSpinner`)
