@@ -13,29 +13,49 @@ use App\Models\User;
 use App\Services\PermissionUserService;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class DemoDataSeeder extends Seeder
 {
     public function run(): void
     {
+        if (app()->environment('production')) {
+            $this->command?->warn('Demo data seeding skipped in production.');
+
+            return;
+        }
+
         $users = [];
+        $generatedCredentials = [];
         foreach ([
             'admin' => ['Administrator', 'admin@example.com'],
             'sales' => ['Sales Demo', 'sales@example.com'],
             'warehouse' => ['Warehouse Demo', 'warehouse@example.com'],
         ] as $roleSlug => [$name, $email]) {
             $role = Role::query()->where('slug', $roleSlug)->firstOrFail();
-            $users[$roleSlug] = User::query()->updateOrCreate(
-                ['email' => $email],
-                [
-                    'name' => $name,
-                    'roles_id' => $role->id,
-                    'password' => Hash::make('password'),
-                    'email_verified_at' => now(),
-                    'is_active' => true,
-                ],
-            );
+            $user = User::query()->firstOrNew(['email' => $email]);
+            $generatePassword = ! $user->exists || Hash::check('password', (string) $user->password);
+            $plainPassword = Str::password(32);
+            $user->fill([
+                'name' => $name,
+                'roles_id' => $role->id,
+                'email_verified_at' => now(),
+                'is_active' => true,
+            ]);
+
+            if ($generatePassword) {
+                $user->password = Hash::make($plainPassword);
+                $generatedCredentials[] = ['email' => $email, 'password' => $plainPassword];
+            }
+
+            $user->save();
+            $users[$roleSlug] = $user;
             app(PermissionUserService::class)->sync((string) $users[$roleSlug]->id);
+        }
+
+        if ($generatedCredentials !== [] && $this->command) {
+            $this->command->warn('Save these one-time demo credentials; passwords will not be displayed again.');
+            $this->command->table(['Login email', 'Generated password'], $generatedCredentials);
         }
 
         $products = [];

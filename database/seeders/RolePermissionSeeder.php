@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\PermissionAccess;
 use App\Models\PermissionRole;
 use App\Models\Role;
+use App\Services\PermissionUserService;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
@@ -83,6 +84,9 @@ class RolePermissionSeeder extends Seeder
                         'orders.show',
                         'orders.fulfil',
                         'orders.cancel',
+                        'notifications.index',
+                        'notifications.mark-all-read',
+                        'notifications.read',
                     ]))
                     ->all(),
                 default => [],
@@ -105,6 +109,11 @@ class RolePermissionSeeder extends Seeder
                     'permission_accesses_id' => $permissionId,
                 ]);
             }
+        }
+
+        $permissionUserService = app(PermissionUserService::class);
+        foreach ($roles as $role) {
+            $permissionUserService->syncByRole((string) $role->id);
         }
     }
 }

@@ -7,6 +7,7 @@ use App\Http\Requests\PermissionAccessRequest;
 use App\Models\PermissionAccess;
 use App\Services\PermissionAccessService;
 use App\Services\RoleService;
+use App\Services\UserService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -17,6 +18,7 @@ class PermissionAccessController extends Controller
     public function __construct(
         private readonly PermissionAccessService $permissionAccessService,
         private readonly RoleService $roleService,
+        private readonly UserService $userService,
     ) {}
 
     public function index(Request $request): Response
@@ -24,7 +26,8 @@ class PermissionAccessController extends Controller
         return Inertia::render('Admin/PermissionAccess/Index', [
             'permissionAccesses' => $this->permissionAccessService->paginate($request->string('search')->toString() ?: null, (int) $request->integer('per_page', 50)),
             'roles' => $this->roleService->all(),
-            'filters' => $request->only(['search']),
+            'users' => $this->userService->paginate($request->string('user_search')->toString() ?: null, 25)->getCollection(),
+            'filters' => $request->only(['search', 'user_search']),
         ]);
     }
 

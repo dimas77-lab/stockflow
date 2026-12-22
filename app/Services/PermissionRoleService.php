@@ -11,6 +11,10 @@ use Illuminate\Support\Facades\DB;
 
 class PermissionRoleService
 {
+    public function __construct(
+        private readonly PermissionUserService $permissionUserService,
+    ) {}
+
     /**
      * @var list<string>
      */
@@ -133,6 +137,8 @@ class PermissionRoleService
 
             $this->assignAncestors($roleId, $access);
         });
+
+        $this->permissionUserService->syncByRole($roleId);
     }
 
     /**
@@ -141,15 +147,30 @@ class PermissionRoleService
     public function assignByRouteNames(string $roleId, array $routeNames): void
     {
         DB::transaction(function () use ($roleId, $routeNames): void {
-            $ids = PermissionAccess::query()
+            $accesses = PermissionAccess::query()
                 ->whereIn('permission_access_full_route_name', $routeNames)
-                ->pluck('id')
-                ->all();
+                ->get();
 
-            foreach ($ids as $id) {
-                $this->toggleWithTree($roleId, (string) $id);
+            foreach ($accesses as $access) {
+                $permissionIds = [
+                    (string) $access->id,
+                    ...$access->getAllIdArrayDescendants(),
+                    ...array_map(
+                        static fn (PermissionAccess $ancestor): string => (string) $ancestor->id,
+                        $access->getAllAncestors(),
+                    ),
+                ];
+
+                foreach (array_unique($permissionIds) as $permissionId) {
+                    PermissionRole::query()->firstOrCreate([
+                        'roles_id' => $roleId,
+                        'permission_accesses_id' => $permissionId,
+                    ]);
+                }
             }
         });
+
+        $this->permissionUserService->syncByRole($roleId);
     }
 
     private function assignAncestors(string $roleId, PermissionAccess $access): void

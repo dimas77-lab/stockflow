@@ -6,6 +6,7 @@ use App\Models\Role;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Str;
 
 class RoleService
 {
@@ -53,7 +54,7 @@ class RoleService
     {
         return Role::query()->create([
             'name' => $data['name'],
-            'slug' => $data['slug'],
+            'slug' => Str::slug($data['name']),
             'is_super_admin' => (bool) ($data['is_super_admin'] ?? false),
             'description' => $data['description'] ?? null,
         ]);
@@ -66,7 +67,7 @@ class RoleService
     {
         $role->fill([
             'name' => $data['name'] ?? $role->name,
-            'slug' => $data['slug'] ?? $role->slug,
+            'slug' => Str::slug($data['name'] ?? $role->name),
             'is_super_admin' => array_key_exists('is_super_admin', $data) ? (bool) $data['is_super_admin'] : $role->is_super_admin,
             'description' => array_key_exists('description', $data) ? $data['description'] : $role->description,
         ]);

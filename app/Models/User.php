@@ -16,6 +16,7 @@ use Laravel\Fortify\PasskeyAuthenticatable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 use Laravel\Sanctum\HasApiTokens;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
@@ -63,6 +64,11 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     public function permissionUsers(): HasMany
     {
         return $this->hasMany(PermissionUser::class, 'users_id');
+    }
+
+    public function permissionAccesses(): BelongsToMany
+    {
+        return $this->belongsToMany(PermissionAccess::class, 'permission_users', 'users_id', 'permission_accesses_id');
     }
 
     public function orders(): HasMany

@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Role extends Model
 {
@@ -34,5 +35,10 @@ class Role extends Model
     public function permissionRoles(): HasMany
     {
         return $this->hasMany(PermissionRole::class, 'roles_id');
+    }
+
+    public function permissionAccesses(): BelongsToMany
+    {
+        return $this->belongsToMany(PermissionAccess::class, 'permission_roles', 'roles_id', 'permission_accesses_id');
     }
 }

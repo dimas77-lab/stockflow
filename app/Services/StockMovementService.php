@@ -3,11 +3,14 @@
 namespace App\Services;
 
 use App\Enums\StockMovementType;
+use App\Models\User;
 use App\Models\Product;
 use App\Models\StockMovement;
+use App\Notifications\LowStockNotification;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 
 class StockMovementService
 {
@@ -84,7 +87,7 @@ class StockMovementService
         ?string $notes = null,
         ?string $userId = null,
     ): StockMovement {
-        return StockMovement::query()->create([
+        $movement = StockMovement::query()->create([
             'product_id' => $product->id,
             'user_id' => $userId,
             'type' => $type,
@@ -97,6 +100,32 @@ class StockMovementService
             'notes' => $notes,
             'created_at' => now(),
         ]);
+
+        $availableBefore = max(0, $stockBefore - $reservedBefore);
+        $availableAfter = max(0, $stockAfter - $reservedAfter);
+        $minimumStock = (int) $product->minimum_stock;
+
+        if ($product->is_active && $availableBefore > $minimumStock && $availableAfter <= $minimumStock) {
+            $productId = (string) $product->id;
+            $sku = (string) $product->sku;
+            $productName = (string) $product->name;
+
+            DB::afterCommit(static function () use ($productId, $sku, $productName, $availableAfter, $minimumStock): void {
+                $recipients = User::query()
+                    ->where('is_active', true)
+                    ->whereHas('role', static fn (Builder $query) => $query
+                        ->whereIn('slug', ['admin', 'warehouse'])
+                        ->orWhere('is_super_admin', true))
+                    ->get();
+
+                Notification::send(
+                    $recipients,
+                    new LowStockNotification($productId, $sku, $productName, $availableAfter, $minimumStock),
+                );
+            });
+        }
+
+        return $movement;
     }
 
     public function recordIncomingStock(

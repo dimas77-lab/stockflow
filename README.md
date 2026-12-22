@@ -9,6 +9,7 @@ StockFlow adalah aplikasi inventaris dan pemrosesan pesanan berbasis Laravel, In
 - **Domain**: service di `app/Services` menangani RBAC, produk, pergerakan stok, pesanan, dashboard, dan ekspor. Controller web dan API dipisahkan.
 - **Stok/pesanan**: konfirmasi pesanan mereservasi stok; pemenuhan mengurangi stok dan reservasi; pembatalan pesanan terkonfirmasi melepas reservasi. Total dan snapshot harga item dihitung di server.
 - **Background jobs**: ekspor pesanan masuk ke queue, dengan konfigurasi lokal `database`.
+- **Realtime**: notifikasi low-stock tersimpan di database dan disiarkan ke private channel user melalui Laravel Reverb saat stok baru melewati batas minimum.
 - **Database**: SQLite dipakai sebagai default lokal; MySQL dapat dipilih melalui `.env`.
 
 ## Persiapan lokal
@@ -21,39 +22,43 @@ cp .env.example .env
 mkdir -p database
 touch database/database.sqlite
 php artisan key:generate
+npm ci
+php artisan reverb:install
 php artisan migrate --seed
 php artisan storage:link
-npm ci
 npm run build
 ```
 
-`.env.example` memakai SQLite, queue database, dan filesystem public. Untuk MySQL, ubah `DB_CONNECTION` menjadi `mysql` dan isi host, port, database, username, serta password. Jangan gunakan `APP_DEBUG=true` atau kredensial demo di production.
+`.env.example` memakai SQLite, queue database, dan filesystem public. `SANCTUM_STATEFUL_DOMAINS` harus memuat host dan port yang dipakai membuka aplikasi agar request API same-origin dapat memakai sesi web. Untuk MySQL, ubah `DB_CONNECTION` menjadi `mysql` dan isi host, port, database, username, serta password. Jangan gunakan `APP_DEBUG=true` atau kredensial demo di production.
 
 Untuk development, jalankan di terminal terpisah:
 
 ```bash
 php artisan serve
 php artisan queue:work --tries=3
+php artisan reverb:start
 npm run dev
 ```
 
-Queue worker wajib aktif agar ekspor yang diantrekan dapat diproses. Jalankan `php artisan test` untuk test suite Laravel.
+Queue worker wajib aktif agar ekspor dan event broadcast yang diantrekan dapat diproses. `php artisan reverb:install` membuat kredensial Reverb lokal di `.env`; Reverb berjalan di port `8080` secara default. Untuk menonaktifkan realtime, gunakan `BROADCAST_CONNECTION=log` dan kosongkan `VITE_REVERB_APP_KEY`. Untuk mengaktifkannya kembali, pastikan `BROADCAST_CONNECTION=reverb` dan variabel `REVERB_*`/`VITE_REVERB_*` tersedia, lalu jalankan ulang `npm run dev` atau `npm run build`. Jangan commit nilai secret Reverb. Jalankan `php artisan test` untuk test suite Laravel.
 
 ## Akun demo
 
-Seeder membuat akun berikut dengan password lokal `password`. Ganti atau hapus akun demo sebelum aplikasi dipakai di lingkungan bersama/production.
+Seeder lokal membuat akun demo dengan password acak 32 karakter. Email tetap menjadi identifier login; password bukan email dan tidak memiliki nilai default bersama. Password baru ditampilkan satu kali di output `php artisan migrate --seed` atau saat akun lama dengan password default diputar. Simpan output tersebut dengan aman. Seeder data demo dilewati di production.
 
-| Role | Email | Cakupan |
+| Role | Email login | Cakupan |
 |---|---|---|
 | Admin | `admin@example.com` | Super-admin; melewati pemeriksaan permission |
-| Sales | `sales@example.com` | Dashboard, katalog yang diizinkan, ekspor, dan pengelolaan pesanan sendiri |
-| Warehouse | `warehouse@example.com` | Dashboard, stok, pergerakan stok, dan aksi gudang pada pesanan |
+| Sales | `sales@example.com` | Dashboard, katalog yang diizinkan, ekspor, dan pengelolaan pesanan sendiri; tidak dapat membuka halaman admin |
+| Warehouse | `warehouse@example.com` | Dashboard, stok, pergerakan stok, notifikasi, dan aksi gudang pada pesanan; tidak dapat membuka halaman admin |
 
-Registrasi publik dimatikan secara default. Akun demo dapat masuk melalui UI web atau memperoleh token API lewat `POST /api/login`.
+Masukkan email di atas sebagai nama login dan password acak yang dicetak seeder pada kolom password. Jangan menyalin password ke README, source control, atau production. Jika output hilang, setel ulang password akun lokal melalui panel admin atau Tinker. Registrasi publik dimatikan secara default; akun juga dapat memperoleh token API lewat `POST /api/login`.
 
 ## Hak akses Web dan API
 
-Permission disimpan sebagai nama route lengkap di `permission_accesses` dan ditugaskan ke user melalui `permission_users`. Route API menggunakan permission yang sama dengan web setelah prefix `api.` dinormalisasi. Contoh: permission `products.index` memberikan akses ke `GET /products` dan `GET /api/products`. UI sidebar memakai permission untuk menyaring menu; middleware server tetap menjadi pemeriksaan otoritatif.
+Role disimpan pada `users.roles_id`; `PermissionAccess` dibentuk dari nama route Laravel oleh seeder. Relasi `permission_roles` menyimpan pasangan role-access, sedangkan `permission_users` menyimpan permission efektif per user setelah sinkronisasi role dan penyesuaian khusus. Route API menggunakan permission yang sama dengan web setelah prefix `api.` dinormalisasi. Contoh: permission `products.index` memberikan akses ke `GET /products` dan `GET /api/products`. UI sidebar menyaring menu, tetapi middleware server tetap otoritatif dan menolak route terlindungi yang belum terdaftar.
+
+Setiap halaman aplikasi menyediakan ikon tanda tanya di kanan bawah yang menjelaskan tujuan dan cara penggunaan fitur. Di Permission Access, pilih Role atau User khusus; perubahan role disinkronkan ke semua user yang menggunakannya.
 
 Admin memiliki flag `is_super_admin`. Seeder memberi semua permission kepada role admin selain bypass tersebut. Sales dibatasi ke pesanan miliknya pada daftar pesanan; warehouse mendapat route operasi gudang sesuai konfigurasi role permission.
 
@@ -111,8 +116,9 @@ Gunakan token pada respons sebagai `Authorization: Bearer <token>` untuk endpoin
 - Penghapusan produk dilakukan dengan menonaktifkan `is_active`, bukan menghapus riwayat stok.
 - Penguncian baris produk saat konfirmasi/pemenuhan mengurangi race condition pada database yang mendukung row-level locks. SQLite lokal tidak merepresentasikan konkurensi database production secara penuh.
 - Queue memakai database agar tidak memerlukan Redis untuk setup lokal. CSV/XLSX dibuat oleh job; XLSX menggunakan writer minimal tanpa dependensi spreadsheet eksternal.
+- Low-stock alert dikirim saat stok tersedia menyeberang dari atas batas minimum menjadi sama dengan atau di bawahnya; perubahan selanjutnya saat stok masih rendah tidak mengirim alert duplikat. Hanya user aktif dengan role admin/super-admin atau warehouse yang menerima notifikasi.
 - Gambar produk memakai disk public; file ekspor memakai disk local. `php artisan storage:link` diperlukan agar gambar tersedia dari web.
-- Role dan permission awal dibentuk oleh `RolePermissionSeeder`; akun dan data contoh dibuat oleh `DemoDataSeeder`.
+- `RolePermissionSeeder` membuat role dan pohon `PermissionAccess` dari nama route Laravel, lalu mengisi pasangan role-access pada `permission_roles`. `DemoDataSeeder` membuat user dengan `roles_id` dan menyinkronkan akses efektif user ke `permission_users`; perubahan permission role juga menyinkronkan ulang user di role tersebut. Route yang belum terdaftar pada permission ditolak dengan 404 dan dicatat, bukan dibiarkan lewat. Slug role dibuat otomatis dari nama.
 
 ## Library dan AI tooling
 

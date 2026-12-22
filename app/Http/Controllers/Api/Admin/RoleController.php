@@ -32,7 +32,7 @@ class RoleController extends Controller
 
     public function show(Role $role): JsonResponse
     {
-        return (new RoleResource($role))->response();
+        return (new RoleResource($role->load('permissionAccesses')))->response();
     }
 
     public function update(RoleRequest $request, Role $role): JsonResponse

@@ -112,7 +112,7 @@ class PermissionCheck
             return $next($request);
         }
 
-        $this->permissionFailService->record(
+        $fail = $this->permissionFailService->record(
             $user?->id ? (string) $user->id : null,
             null,
             '404',
@@ -120,7 +120,14 @@ class PermissionCheck
             $request->fullUrl(),
         );
 
-        return $next($request);
+        if ($request->expectsJson() || $request->is('api/*')) {
+            return response()->json([
+                'message' => 'Not Found',
+                'id' => $fail->id,
+            ], 404);
+        }
+
+        abort(404);
     }
 
     private function isAllowlisted(string $rawRoute, string $currentRoute): bool

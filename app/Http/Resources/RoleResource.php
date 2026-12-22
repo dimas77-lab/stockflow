@@ -18,6 +18,7 @@ class RoleResource extends JsonResource
             'slug' => $this->slug,
             'is_super_admin' => (bool) $this->is_super_admin,
             'description' => $this->description,
+            'permission_accesses' => PermissionAccessResource::collection($this->whenLoaded('permissionAccesses')),
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
         ];

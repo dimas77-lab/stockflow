@@ -32,7 +32,7 @@ class UserController extends Controller
 
     public function show(User $user): JsonResponse
     {
-        return (new UserResource($user->load('role')))->response();
+        return (new UserResource($user->load(['role', 'permissionAccesses'])))->response();
     }
 
     public function update(UserRequest $request, User $user): JsonResponse

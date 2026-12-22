@@ -23,6 +23,7 @@ class UserResource extends JsonResource
                 'slug' => $this->role->slug,
                 'is_super_admin' => (bool) $this->role->is_super_admin,
             ]),
+            'permission_accesses' => PermissionAccessResource::collection($this->whenLoaded('permissionAccesses')),
             'is_active' => (bool) $this->is_active,
             'email_verified_at' => $this->email_verified_at,
             'created_at' => $this->created_at,

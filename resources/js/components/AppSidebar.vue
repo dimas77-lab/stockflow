@@ -12,7 +12,8 @@ import {
     UserCog,
     Users,
 } from '@lucide/vue';
-import { computed } from 'vue';
+import { useEchoNotification } from '@laravel/echo-vue';
+import { computed, ref, watch } from 'vue';
 import AppLogo from '@/components/AppLogo.vue';
 import NavFooter from '@/components/NavFooter.vue';
 import NavMain from '@/components/NavMain.vue';
@@ -53,11 +54,37 @@ type Notif = {
     created_at: string | null;
 };
 
+type LowStockPayload = {
+    title: string;
+    message: string;
+    product_id: string;
+    sku: string;
+    product_name: string;
+    available_stock: number;
+    minimum_stock: number;
+};
+
+type AuthProps = {
+    user?: { id: string } | null;
+    unreadNotificationsCount?: number;
+    notifications?: Notif[];
+};
+
 const page = usePage();
 const { can, canAny } = usePermissions();
 
-const unreadCount = computed(() => Number((page.props.auth as any)?.unreadNotificationsCount ?? 0));
-const notifications = computed<Notif[]>(() => ((page.props.auth as any)?.notifications ?? []) as Notif[]);
+const auth = computed(() => (page.props.auth ?? {}) as AuthProps);
+const unreadCount = ref(Number(auth.value.unreadNotificationsCount ?? 0));
+const notifications = ref<Notif[]>(auth.value.notifications ?? []);
+
+watch(
+    auth,
+    (value) => {
+        unreadCount.value = Number(value.unreadNotificationsCount ?? 0);
+        notifications.value = value.notifications ?? [];
+    },
+    { deep: true },
+);
 
 const mainNavItems = computed<NavItem[]>(() =>
     can('dashboard')
@@ -76,6 +103,30 @@ const showPermissionMenu = computed(() => canAny(['admin.permission-access.index
 const showProductsMenu = computed(() => canAny(['products.index', 'stock-movements.index']));
 const showOrdersMenu = computed(() => canAny(['orders.index']));
 const showNotifications = computed(() => can('notifications.index'));
+
+const userId = auth.value.user?.id;
+if (userId && showNotifications.value && import.meta.env.VITE_REVERB_APP_KEY) {
+    useEchoNotification<LowStockPayload>(`App.Models.User.${userId}`, (notification) => {
+        if (notifications.value.some((item) => item.id === notification.id)) {
+            return;
+        }
+
+        notifications.value = [
+            {
+                id: notification.id,
+                type: notification.type,
+                data: {
+                    title: notification.title,
+                    message: notification.message,
+                },
+                read_at: null,
+                created_at: new Date().toISOString(),
+            },
+            ...notifications.value,
+        ].slice(0, 8);
+        unreadCount.value += 1;
+    });
+}
 
 const footerNavItems: NavItem[] = [];
 

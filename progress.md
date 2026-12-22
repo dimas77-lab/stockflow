@@ -7,9 +7,9 @@
 - `[!] FAILED` - Error / gagal karena limit (cek catatan error)
 - `[-] SKIPPED` - Sudah ada & lengkap sejak awal
 
-**Step Aktif Saat Ini:** `STEP-10`
+**Step Aktif Saat Ini:** `RBAC/UI follow-up (STEP-05/07A/08/09)`
 **Last Updated:** `2026-12-22`
-**Catatan Resume / Error Terakhir:** `STEP-09 selesai. .env.example memakai konfigurasi lokal tanpa secret; README mencakup setup, arsitektur, role demo, API, trade-off, library/AI tooling, dan cheat sheet Tinker. STEP-10 bersifat bonus/opsional.`
+**Catatan Resume / Error Terakhir:** `RBAC diperketat: route tanpa PermissionAccess ditolak, akses web/API disinkronkan, demo memakai password acak. Test RBAC 7/34 lulus; type-check masih melaporkan error lama di file lain.`
 
 ---
 
@@ -21,13 +21,13 @@
 | `STEP-02` | `make:model -mfs`, Migrations (`*_create_...`), Enums & Models | `[x] DONE` | migrations + enums + models + relations/casts |
 | `STEP-03` | Services Layer - RBAC & User Management | `[x] DONE` | role/permission/user/fail/user services |
 | `STEP-04` | Services Layer - StockFlow Domain & ExportOrdersJob | `[x] DONE` | product/stock/order/dashboard/export + job |
-| `STEP-05` | Middleware `PermissionCheck`, Policies, FormRequests & API Resources | `[x] DONE` | full RBAC middleware + request/resource layer |
+| `STEP-05` | Middleware `PermissionCheck`, Policies, FormRequests & API Resources | `[x] DONE` | full RBAC middleware + fail-closed unknown route + API session |
 | `STEP-06` | Controllers (Web & API terpisah) & Symmetric Routes | `[x] DONE` | web inertia + api sanctum + symmetric routes |
-| `STEP-07A` | Frontend Inertia Vue - Layout, Auth, Dashboard & RBAC Admin | `[x] DONE` | +dashboard index, admin RBAC pages, UI components, sidebar menus |
+| `STEP-07A` | Frontend Inertia Vue - Layout, Auth, Dashboard & RBAC Admin | `[x] DONE` | UI permission role/user, slug otomatis, dan panduan fitur |
 | `STEP-07B` | Frontend Inertia Vue - Products, Stock Movements & Dynamic Orders | `[x] DONE` | products/stock movements/orders pages + dynamic order form |
-| `STEP-08` | Factories, Seeders & Feature Tests | `[x] DONE` | Factories dan seeders idempotent; 4 feature test suites ditambahkan; target tests lulus |
-| `STEP-09` | `.env.example` & `README.md` (Tinker Cheat Sheet) | `[x] DONE` | konfigurasi lokal tanpa secret; dokumentasi setup, API, RBAC, dan Tinker |
-| `STEP-10` | *(BONUS Opsional)* Real-time Low-Stock Notification (Laravel Reverb) | `[ ] PENDING` | Skip sampai core selesai |
+| `STEP-08` | Factories, Seeders & Feature Tests | `[x] DONE` | Mapping route-role-user disinkronkan; akun demo memakai password acak sekali tampil |
+| `STEP-09` | `.env.example` & `README.md` (Tinker Cheat Sheet) | `[x] DONE` | dokumentasi akses akun dengan email login dan password acak, tanpa password tetap |
+| `STEP-10` | *(BONUS Opsional)* Real-time Low-Stock Notification (Laravel Reverb) | `[x] DONE` | Notifikasi database + broadcast, private channel Echo, threshold alert, dan dokumentasi Reverb |
 
 ---
 
@@ -77,6 +77,7 @@
 
 ### [STEP-05]
 - [x] `app/Http/Middleware/PermissionCheck.php` (null-safe route, normalize `api.`, allowlist, super-admin bypass, PermissionUser check, record 403/404 via PermissionFailService)
+- [x] Route bernama tanpa `PermissionAccess` ditolak 404; API same-origin memakai session Sanctum
 - [x] Policies (`app/Policies/UserPolicy.php`, `ProductPolicy.php`, `OrderPolicy.php`)
 - [x] FormRequests (`Auth/LoginRequest`, `Auth/RegisterRequest`, `UserRequest`, `RoleRequest`, `PermissionAccessRequest`, `ProductRequest`, `StockInRequest`, `OrderRequest`, `OrderExportRequest`)
 - [x] API Resources (`UserResource`, `RoleResource`, `PermissionAccessResource`, `PermissionFailResource`, `ProductResource`, `StockMovementResource`, `OrderResource`, `OrderItemResource`, `DashboardResource`, `ExportLogResource`)
@@ -88,6 +89,7 @@
 
 ### [STEP-07A]
 - [x] Layout & UI components (AppSidebar updated with dropdown menus/notifications, Pagination, StatusBadge, EmptyState, ErrorAlert, LoadingSpinner, usePermissions)
+- [x] Ikon bantuan tujuan/cara pakai di halaman aplikasi dan autentikasi; Permission Access dapat mengatur role/user; slug role otomatis
 - [x] uth/Login.vue (existing starter, compatible with Fortify; not rewritten)
 - [x] Dashboard/Index.vue (summary cards, low stock, top products, export queue/status/download)
 - [x] Admin/Users (Index.vue, Form.vue)
@@ -106,14 +108,19 @@
 ### [STEP-08]
 - [x] Factories (`Role`, `User`, `PermissionAccess`, `Product`, `StockMovement`, `Order`, `OrderItem`)
 - [x] Seeders (`RolePermissionSeeder`, `DemoDataSeeder`, `DatabaseSeeder`) dengan 3 role, hierarki izin, akun demo, low-stock, movement, dan order semua status
+- [x] Seeder membentuk mapping route→role→user; akun demo memakai password acak 32 karakter yang dicetak satu kali dan dilewati di production
 - [x] Tests (`AuthAndPermissionTest`, `ProductStockTest`, `OrderFlowAndConcurrencyTest`, `DashboardAndExportTest`)
 - [x] Validasi target: 10 tests / 67 assertions lulus; migrasi dan seeder berhasil
 - [!] Suite penuh: 11 tes lama gagal karena manifest Vite tidak tersedia di lingkungan kerja
 
 ### [STEP-09]
 - [x] `.env.example` (SQLite, MySQL alternatif, database queue, public disk, Sanctum domains; tanpa secret)
-- [x] `README.md` (arsitektur, setup, akun demo, route permission Web/API, endpoint API, test, queue worker, asumsi/trade-off, library/AI tooling, Tinker cheat sheet)
+- [x] `README.md` (arsitektur, setup, akun demo dengan email login + password acak, route permission Web/API, endpoint API, test, queue worker, asumsi/trade-off, library/AI tooling, Tinker cheat sheet)
 - [x] Tinker examples: batch 5.000 products, 5.000 orders/items, 10.000 stock movements; CRUD role/user/permission, permission sync/toggle, fail inspection, Sanctum token revoke, bulk mark-read
 
 ### [STEP-10 BONUS]
-- [ ] Reverb & `LowStockNotification` (opsional)
+- [x] Reverb config, private user channel, `LowStockNotification` database + broadcast
+- [x] Alert threshold crossing setelah commit untuk user aktif admin/super-admin dan warehouse; warehouse mendapat permission notifikasi
+- [x] Echo listener memperbarui badge/list; dokumentasi `php artisan reverb:start`
+- [x] Validasi terarah: 7 tests / 45 assertions; `composer audit` dan `npm audit --omit=dev` bersih
+- [!] Build frontend tidak dapat menyelesaikan `fonts.bunny.net` karena DNS/network; type-check melaporkan error yang sudah ada di file lain, bukan file Echo/sidebar yang diubah

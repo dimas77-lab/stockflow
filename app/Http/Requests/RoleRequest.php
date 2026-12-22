@@ -5,9 +5,17 @@ namespace App\Http\Requests;
 use App\Models\Role;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Str;
 
 class RoleRequest extends FormRequest
 {
+    protected function prepareForValidation(): void
+    {
+        if (is_string($this->input('name'))) {
+            $this->merge(['slug' => Str::slug($this->input('name'))]);
+        }
+    }
+
     public function authorize(): bool
     {
         return true;

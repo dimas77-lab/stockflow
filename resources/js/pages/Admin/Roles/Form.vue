@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, Link, useForm } from '@inertiajs/vue3';
-import { computed } from 'vue';
+import { computed, watch } from 'vue';
 import ErrorAlert from '@/components/ErrorAlert.vue';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -18,6 +18,20 @@ const form = useForm({
     slug: props.role?.slug ?? '',
     description: props.role?.description ?? '',
     is_super_admin: props.role?.is_super_admin ?? false,
+});
+
+function makeSlug(value: string): string {
+    return value
+        .normalize('NFKD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .trim()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '');
+}
+
+watch(() => form.name, (name) => {
+    form.slug = makeSlug(name);
 });
 
 function submit() {
@@ -42,7 +56,7 @@ function submit() {
         <Card>
             <CardHeader>
                 <CardTitle>Role Details</CardTitle>
-                <CardDescription>Gunakan slug unik, mis. <code>admin</code> atau <code>staff-gudang</code>.</CardDescription>
+                <CardDescription>Slug dibuat otomatis dari nama role dan dipakai sebagai identifier internal.</CardDescription>
             </CardHeader>
             <CardContent>
                 <form class="grid gap-4 sm:grid-cols-2" @submit.prevent="submit">
@@ -53,7 +67,7 @@ function submit() {
                     </div>
                     <div class="space-y-1">
                         <Label for="slug">Slug</Label>
-                        <Input id="slug" v-model="form.slug" required />
+                        <Input id="slug" :model-value="form.slug" readonly aria-readonly="true" />
                         <p v-if="form.errors.slug" class="text-sm text-destructive">{{ form.errors.slug }}</p>
                     </div>
                     <div class="space-y-1 sm:col-span-2">
